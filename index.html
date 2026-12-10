@@ -81,11 +81,6 @@
   .pie-admin{text-align:center;margin-top:30px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
   .btn-admin{background:transparent;color:var(--muted);border:1px solid #233c63;padding:8px 14px;border-radius:8px;font-size:.8rem;cursor:pointer;min-height:38px}
   .modo-tag{font-size:.74rem;padding:3px 9px;border-radius:999px;background:rgba(22,163,74,.18);color:#86efac;border:1px solid rgba(22,163,74,.4);font-weight:700}
-  .guia{margin-top:26px;background:var(--navy-2);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:6px 16px}
-  .guia summary{cursor:pointer;padding:12px 0;font-weight:700;color:var(--gold-soft);min-height:44px;display:flex;align-items:center}
-  .guia .cuerpo{padding:0 0 16px;color:#cbd5e1;font-size:.9rem;line-height:1.6}
-  .guia code{background:#071120;padding:1px 6px;border-radius:5px;color:var(--gold-soft);font-size:.84rem}
-  .guia pre{background:#071120;border:1px solid #233c63;border-radius:10px;padding:12px;overflow-x:auto;font-size:.74rem;line-height:1.5;color:#cbd5e1;white-space:pre-wrap;word-break:break-word}
   .toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(90px + var(--bottom-pad));background:#0b1a30;border:1px solid var(--gold);color:#fff;padding:12px 18px;border-radius:10px;font-size:.9rem;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:200;max-width:92vw;text-align:center}
   .toast.visible{opacity:1;transform:translateX(-50%) translateY(0)}
   .vacio{grid-column:1/-1;text-align:center;color:#94a3b8;padding:18px 0}
@@ -187,158 +182,6 @@
     <div class="paso"><b>3. Paga y manda comprobante</b><p>Te comparten los datos de Mercado Pago por WhatsApp. Tienes 2 horas para pagar y enviar tu comprobante; con eso tu boleto queda pagado. En cuanto se paguen los 1,000 boletos, el sorteo arranca solo aquí mismo, sin esperar ninguna hora: el sistema elige un número al azar entre todos los pagados y muestra al ganador en esta página.</p></div>
   </section>
 
-  <details class="guia">
-    <summary>Para el organizador: cómo dejarla vendiendo entre todos (Supabase)</summary>
-    <div class="cuerpo">
-      <p>Esta página ya corre y se puede compartir tal cual para mostrarla y probarla. En este modo los apartados se guardan <strong>solo en el dispositivo de quien aparta</strong>, así que para vender en serio — que todos vean los mismos boletos apartados y pagados — conecta tu proyecto de Supabase:</p>
-      <p><strong>Sorteo automático:</strong> ya no hay hora fija. Cuando los 1,000 boletos estén marcados como <strong>pagados</strong>, la página realiza el sorteo sola y elige un número al azar. Con Supabase conectado, el SQL de abajo también crea la tabla del resultado: el ganador se guarda una sola vez en la base y todos los visitantes ven el mismo número ganador, sin que se vuelva a sortear. En modo prueba el sorteo corre igual, pero solo en la sesión abierta.</p>
-      <p>1. En Supabase, abre <strong>SQL Editor</strong>, pega el SQL de abajo <strong>tal cual, sin escribir ni cambiar nada adentro</strong>, y toca <strong>Run</strong> (crea la tabla de 1,000 boletos y las funciones que la página usa).<br>
-      2. Tu PIN de administrador ya no va en el SQL: la primera vez que abras el <strong>Panel Admin</strong> aquí en la página, el PIN que escribas queda creado y en Supabase se guarda solo como huella cifrada (hash). Nadie lo ve: ni en el código, ni en el chat, ni escrito en ningún lado.<br>
-      3. De claves solo se necesita la <code>anon public</code> de Supabase (Settings → API), que es pública por diseño porque va visible en la página. Tu contraseña de Supabase y la clave <code>service_role</code> <strong>nunca</strong> se ponen en la página ni se comparten con nadie.<br>
-      No necesitas PowerShell ni instalar nada: la página vive en este enlace y se comparte por WhatsApp o Facebook.</p>
-      <pre id="sql-box">create table if not exists public.boletos (
-  numero text primary key,
-  estado text not null default 'libre' check (estado in ('libre','apartado','pagado')),
-  nombre text, telefono text, apartado_en timestamptz
-);
-insert into public.boletos (numero)
-select lpad(g::text, 3, '0') from generate_series(0, 999) g
-on conflict (numero) do nothing;
-alter table public.boletos enable row level security;
-create policy "lectura publica" on public.boletos for select using (true);
-
-create or replace function public.apartar_boletos(p_numeros text[], p_nombre text, p_telefono text)
-returns jsonb language plpgsql security definer as $$
-begin
-  if exists (select 1 from public.boletos where numero = any(p_numeros) and estado &lt;&gt; 'libre') then
-    return jsonb_build_object('ok', false, 'mensaje', 'Uno de esos números ya no está libre.');
-  end if;
-  update public.boletos set estado='apartado', nombre=p_nombre, telefono=p_telefono, apartado_en=now()
-  where numero = any(p_numeros);
-  return jsonb_build_object('ok', true);
-end $$;
-
--- El PIN de administrador NO se escribe en este SQL: se crea desde el
--- Panel Admin de la página y aquí solo se guarda su huella cifrada (hash).
-create table if not exists public.admin_config (
-  id int primary key default 1,
-  pin_hash text,
-  constraint admin_config_una_fila check (id = 1)
-);
-insert into public.admin_config (id) values (1) on conflict (id) do nothing;
-alter table public.admin_config enable row level security;
-
-create or replace function public.admin_configurar_pin(p_pin text)
-returns jsonb language plpgsql security definer as $$
-begin
-  if coalesce(length(p_pin), 0) &lt; 4 then
-    return jsonb_build_object('ok', false, 'mensaje', 'El PIN debe tener al menos 4 caracteres.');
-  end if;
-  if exists (select 1 from public.admin_config where id = 1 and pin_hash is not null) then
-    return jsonb_build_object('ok', false, 'mensaje', 'El PIN ya fue creado; entra con tu PIN.');
-  end if;
-  update public.admin_config
-  set pin_hash = encode(sha256(convert_to(p_pin, 'UTF8')), 'hex')
-  where id = 1;
-  return jsonb_build_object('ok', true);
-end $$;
-
-create or replace function public.admin_consultar_boletos(p_pin text)
-returns jsonb language plpgsql security definer as $$
-begin
-  if not exists (select 1 from public.admin_config where id = 1 and pin_hash is not null) then
-    return jsonb_build_object('ok', false, 'codigo', 'sin_pin', 'mensaje', 'Primero crea tu PIN de administrador.');
-  end if;
-  if (select pin_hash from public.admin_config where id = 1) &lt;&gt; encode(sha256(convert_to(p_pin, 'UTF8')), 'hex') then
-    return jsonb_build_object('ok', false, 'mensaje', 'PIN incorrecto.');
-  end if;
-  return jsonb_build_object('ok', true, 'boletos',
-    (select coalesce(jsonb_agg(to_jsonb(b) order by b.numero), '[]'::jsonb)
-     from public.boletos b where b.estado &lt;&gt; 'libre'));
-end $$;
-
-create or replace function public.admin_marcar_pagado(p_pin text, p_numero text)
-returns jsonb language plpgsql security definer as $$
-begin
-  if not exists (select 1 from public.admin_config where id = 1 and pin_hash is not null) then
-    return jsonb_build_object('ok', false, 'codigo', 'sin_pin', 'mensaje', 'Primero crea tu PIN de administrador.');
-  end if;
-  if (select pin_hash from public.admin_config where id = 1) &lt;&gt; encode(sha256(convert_to(p_pin, 'UTF8')), 'hex') then
-    return jsonb_build_object('ok', false, 'mensaje', 'PIN incorrecto.');
-  end if;
-  update public.boletos set estado='pagado' where numero = p_numero;
-  return jsonb_build_object('ok', true);
-end $$;
-
-create or replace function public.admin_liberar_boleto(p_pin text, p_numero text)
-returns jsonb language plpgsql security definer as $$
-begin
-  if not exists (select 1 from public.admin_config where id = 1 and pin_hash is not null) then
-    return jsonb_build_object('ok', false, 'codigo', 'sin_pin', 'mensaje', 'Primero crea tu PIN de administrador.');
-  end if;
-  if (select pin_hash from public.admin_config where id = 1) &lt;&gt; encode(sha256(convert_to(p_pin, 'UTF8')), 'hex') then
-    return jsonb_build_object('ok', false, 'mensaje', 'PIN incorrecto.');
-  end if;
-  update public.boletos set estado='libre', nombre=null, telefono=null, apartado_en=null where numero = p_numero;
-  return jsonb_build_object('ok', true);
-end $$;
-
--- ===== SORTEO AUTOMÁTICO AL PAGARSE LOS 1,000 BOLETOS =====
--- El ganador se guarda una sola vez; si ya existe, nunca se vuelve a sortear.
-create table if not exists public.sorteo_resultado (
-  id int primary key default 1,
-  numero_ganador text,
-  nombre_ganador text,
-  realizado_en timestamptz,
-  constraint sorteo_una_fila check (id = 1)
-);
-insert into public.sorteo_resultado (id) values (1) on conflict (id) do nothing;
-alter table public.sorteo_resultado enable row level security;
-create policy "lectura publica sorteo" on public.sorteo_resultado for select using (true);
-
-create or replace function public.sorteo_obtener()
-returns jsonb language plpgsql security definer as $$
-declare v_num text; v_nom text; v_fecha timestamptz;
-begin
-  select numero_ganador, nombre_ganador, realizado_en into v_num, v_nom, v_fecha
-  from public.sorteo_resultado where id = 1;
-  if v_num is null then
-    return jsonb_build_object('ok', true, 'realizado', false);
-  end if;
-  return jsonb_build_object('ok', true, 'realizado', true,
-    'numero', v_num, 'nombre', v_nom, 'realizado_en', v_fecha);
-end $$;
-
-create or replace function public.sorteo_realizar()
-returns jsonb language plpgsql security definer as $$
-declare v_num text; v_nom text; v_fecha timestamptz; v_pagados int;
-begin
-  -- Si ya hay ganador guardado, se devuelve el mismo y no se sortea de nuevo.
-  select numero_ganador, nombre_ganador, realizado_en into v_num, v_nom, v_fecha
-  from public.sorteo_resultado where id = 1 for update;
-  if v_num is not null then
-    return jsonb_build_object('ok', true, 'realizado', true, 'ya_existia', true,
-      'numero', v_num, 'nombre', v_nom, 'realizado_en', v_fecha);
-  end if;
-  select count(*) into v_pagados from public.boletos where estado = 'pagado';
-  if v_pagados &lt; 1000 then
-    return jsonb_build_object('ok', false, 'realizado', false,
-      'mensaje', 'Aún no se pagan los 1,000 boletos.', 'pagados', v_pagados);
-  end if;
-  -- Elige al azar solo entre boletos pagados.
-  select numero, nombre into v_num, v_nom
-  from public.boletos where estado = 'pagado'
-  order by random() limit 1;
-  v_fecha := now();
-  update public.sorteo_resultado
-  set numero_ganador = v_num, nombre_ganador = v_nom, realizado_en = v_fecha
-  where id = 1;
-  return jsonb_build_object('ok', true, 'realizado', true, 'ya_existia', false,
-    'numero', v_num, 'nombre', v_nom, 'realizado_en', v_fecha);
-end $$;</pre>
-      <button type="button" class="btn-ghost" id="btn-copiar-sql">Copiar SQL</button>
-    </div>
-  </details>
 
   <div class="pie-admin">
     <button type="button" class="btn-admin" id="btn-admin">Panel Admin</button>
@@ -895,12 +738,6 @@ end $$;</pre>
     refrescarAdmin();
   }
 
-  $("btn-copiar-sql").addEventListener("click", function(){
-    var txt = $("sql-box").textContent;
-    if (navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(txt).then(function(){ toast("SQL copiado. Pégalo en el SQL Editor de Supabase."); }, function(){ toast("No se pudo copiar; selecciona el texto manualmente."); });
-    } else { toast("Selecciona el texto del SQL y cópialo manualmente."); }
-  });
 
   // Cerrar modales tocando el fondo
   document.querySelectorAll(".modal-bg").forEach(function(bg){
