@@ -584,7 +584,7 @@ end $$;</pre>
   async function cargarBoletos(){
     var badge = $("modo-badge");
     if (usaSupabase && db){
-      badge.textContent = "Supabase en vivo";
+      badge.textContent = "En vivo";
       try {
         var res = await db.from("boletos").select("*").order("numero");
         if (res.error) throw res.error;
