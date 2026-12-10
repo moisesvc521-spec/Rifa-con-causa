@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Rifa con Causa — Familiar Hospitalizado</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{
+    --navy:#0a192f; --navy-2:#112240; --gold:#d4af37; --gold-soft:#f3d26b;
+    --white:#ffffff; --muted:#94a3b8; --libre-bg:#162b4d; --libre-border:#2b4c7e;
+    --sel-bg:#16a34a; --apt-bg:#eab308; --pag-bg:#dc2626; --bg:#060f1d;
+    --bottom-pad: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  *{box-sizing:border-box;font-family:"Segoe UI",system-ui,-apple-system,sans-serif}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--white);padding-bottom:130px}
+  button,[role="button"],input:not([type="checkbox"]){min-height:40px}
+  .top-bar{background:#050c17;border-bottom:1px solid rgba(212,175,55,.25);padding:9px 16px;font-size:.82rem;color:var(--gold-soft);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center}
+  .hero{background:linear-gradient(160deg,var(--navy) 0%,#13294b 100%);border-bottom:3px solid var(--gold);padding:28px 16px 24px;text-align:center}
+  .badge-causa{display:inline-block;background:rgba(212,175,55,.15);border:1px solid var(--gold);color:var(--gold-soft);padding:5px 13px;border-radius:999px;font-size:.8rem;font-weight:700;margin-bottom:12px;letter-spacing:.3px}
+  .hero h1{margin:0;font-size:clamp(1.7rem,5vw,2.5rem);letter-spacing:.5px}
+  .hero h1 span{color:var(--gold)}
+  .hero p{margin:10px auto 0;max-width:680px;color:#cbd5e1;font-size:.97rem;line-height:1.55}
+  .wrap{max-width:1040px;margin:0 auto;padding:18px 16px}
+  .ficha-sorteo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+  .ficha-item{background:var(--navy-2);border:1px solid rgba(212,175,55,.25);border-radius:12px;padding:14px 16px}
+  .ficha-item small{display:block;color:var(--muted);font-size:.76rem;text-transform:uppercase;letter-spacing:.6px}
+  .ficha-item strong{display:block;margin-top:4px;font-size:1.22rem;color:var(--gold)}
+  .controles{background:var(--navy-2);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px;margin-bottom:18px;display:grid;gap:12px}
+  .fila-controles{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .buscador{flex:1 1 220px;padding:11px 14px;border-radius:10px;border:1px solid rgba(212,175,55,.45);background:#081324;color:var(--white);font-size:.95rem}
+  .buscador::placeholder{color:#64748b}
+  .filtros{display:flex;flex-wrap:wrap;gap:6px}
+  .btn-pill{background:#081324;color:#cbd5e1;border:1px solid #243b5e;padding:8px 13px;border-radius:8px;cursor:pointer;font-size:.85rem;font-weight:600;min-height:38px}
+  .btn-pill:hover{border-color:var(--gold)}
+  .btn-pill.activo{background:var(--gold);color:#081324;border-color:var(--gold)}
+  .leyenda{display:flex;flex-wrap:wrap;gap:14px;font-size:.83rem;color:#cbd5e1}
+  .ley-item{display:flex;align-items:center;gap:6px}
+  .cuadro{width:14px;height:14px;border-radius:4px;display:inline-block;flex:none}
+  .suerte{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:10px;border-top:1px solid rgba(255,255,255,.07)}
+  .suerte span{font-size:.83rem;color:#94a3b8;font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:7px}
+  .boleto{padding:11px 2px;border-radius:8px;border:1px solid transparent;font-weight:700;font-size:.92rem;cursor:pointer;transition:transform .12s ease,border-color .12s ease;min-height:42px}
+  .boleto.libre{background:var(--libre-bg);border-color:var(--libre-border);color:var(--white)}
+  .boleto.libre:hover{transform:translateY(-2px);border-color:var(--gold)}
+  .boleto.seleccionado{background:var(--sel-bg);color:var(--white);border-color:#fff}
+  .boleto.apartado{background:var(--apt-bg);color:#111827;cursor:not-allowed;opacity:.9}
+  .boleto.pagado{background:var(--pag-bg);color:var(--white);cursor:not-allowed;opacity:.72;text-decoration:line-through}
+  .pasos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:26px 0 6px}
+  .paso{background:var(--navy-2);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:16px}
+  .paso b{color:var(--gold);display:block;font-size:1rem;margin-bottom:5px}
+  .paso p{margin:0;color:#cbd5e1;font-size:.9rem;line-height:1.5}
+  .barra{position:fixed;bottom:0;left:0;right:0;background:var(--navy);border-top:2px solid var(--gold);padding:12px 18px calc(12px + var(--bottom-pad));display:none;justify-content:space-between;align-items:center;gap:12px;z-index:60}
+  .barra .nums{font-weight:700;font-size:.9rem;word-break:break-word}
+  .barra .total{color:var(--gold);font-weight:800}
+  .btn-oro{background:var(--gold);color:#071120;border:none;padding:11px 18px;border-radius:10px;font-weight:800;cursor:pointer;font-size:.92rem;white-space:nowrap}
+  .btn-oro:disabled{opacity:.6;cursor:wait}
+  .btn-ghost{padding:10px 14px;border-radius:8px;border:1px solid #334155;background:#0b1a30;color:#e2e8f0;cursor:pointer;font-weight:600}
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
+  .modal-bg.abierto{display:flex}
+  .modal{background:var(--navy-2);border:2px solid var(--gold);border-radius:14px;max-width:440px;width:100%;padding:20px;max-height:88vh;overflow-y:auto}
+  .modal-admin{max-width:860px}
+  .modal h3{margin:0 0 10px;color:var(--gold)}
+  .modal label{font-size:.88rem;color:#cbd5e1;font-weight:600}
+  .modal input{width:100%;padding:11px;margin:6px 0 14px;border-radius:8px;border:1px solid #2b4c7e;background:#071120;color:var(--white);font-size:1rem}
+  .modal .acciones{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+  .stat{background:#071120;border:1px solid #233c63;border-radius:10px;padding:12px}
+  .stat small{color:var(--muted);display:block;font-size:.78rem}
+  .stat strong{color:var(--gold);font-size:1.15rem}
+  .admin-lista{display:grid;gap:8px}
+  .admin-card{background:#071120;border:1px solid #233c63;border-radius:10px;padding:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .admin-card .info{font-size:.88rem;color:#cbd5e1;line-height:1.5;min-width:180px;flex:1}
+  .admin-card .info b{color:#fff;font-size:1rem}
+  .badge-apt{background:var(--apt-bg);color:#111;padding:2px 8px;border-radius:6px;font-weight:700;font-size:.78rem}
+  .badge-pag{background:var(--pag-bg);color:#fff;padding:2px 8px;border-radius:6px;font-weight:700;font-size:.78rem}
+  .btn-sm{padding:7px 10px;border:none;border-radius:6px;font-weight:700;cursor:pointer;font-size:.8rem;min-height:36px}
+  .pie-admin{text-align:center;margin-top:30px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+  .btn-admin{background:transparent;color:var(--muted);border:1px solid #233c63;padding:8px 14px;border-radius:8px;font-size:.8rem;cursor:pointer;min-height:38px}
+  .modo-tag{font-size:.74rem;padding:3px 9px;border-radius:999px;background:rgba(22,163,74,.18);color:#86efac;border:1px solid rgba(22,163,74,.4);font-weight:700}
+  .guia{margin-top:26px;background:var(--navy-2);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:6px 16px}
+  .guia summary{cursor:pointer;padding:12px 0;font-weight:700;color:var(--gold-soft);min-height:44px;display:flex;align-items:center}
+  .guia .cuerpo{padding:0 0 16px;color:#cbd5e1;font-size:.9rem;line-height:1.6}
+  .guia code{background:#071120;padding:1px 6px;border-radius:5px;color:var(--gold-soft);font-size:.84rem}
+  .guia pre{background:#071120;border:1px solid #233c63;border-radius:10px;padding:12px;overflow-x:auto;font-size:.74rem;line-height:1.5;color:#cbd5e1;white-space:pre-wrap;word-break:break-word}
+  .toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(90px + var(--bottom-pad));background:#0b1a30;border:1px solid var(--gold);color:#fff;padding:12px 18px;border-radius:10px;font-size:.9rem;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:200;max-width:92vw;text-align:center}
+  .toast.visible{opacity:1;transform:translateX(-50%) translateY(0)}
+  .vacio{grid-column:1/-1;text-align:center;color:#94a3b8;padding:18px 0}
+  @media (max-width:560px){
+    .grid{grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
+    .barra{flex-direction:column;align-items:stretch;text-align:center}
+    .barra .btn-oro{width:100%}
+    .top-bar{justify-content:center;text-align:center}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .boleto{transition:none} html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <span>1,000 boletos (000 al 999) • Sorteo en vivo por Facebook, 10:00 PM</span>
+  <span>Pagos a cuenta de <strong>Mercado Pago</strong> <span id="modo-badge" class="modo-tag">Cargando…</span></span>
+</div>
+
+<section class="hero">
+  <div class="badge-causa">APOYO GASTOS MÉDICOS • FAMILIAR HOSPITALIZADO</div>
+  <h1>RIFA CON <span>CAUSA</span></h1>
+  <p>Premio de <strong>$10,000 pesos</strong> • Solo 1,000 boletos a <strong>$100 c/u</strong>. Toca tus números libres o usa suerte rápida, aparta en segundos y envía tu comprobante por WhatsApp.</p>
+</section>
+
+<main class="wrap">
+  <section class="ficha-sorteo" aria-label="Datos del sorteo">
+    <div class="ficha-item"><small>Premio</small><strong>$10,000 MXN</strong></div>
+    <div class="ficha-item"><small>Boleto</small><strong>$100 MXN</strong></div>
+    <div class="ficha-item"><small>Libres</small><strong id="cnt-libres">1,000</strong></div>
+    <div class="ficha-item"><small>Vigencia del apartado</small><strong>2 horas</strong></div>
+  </section>
+
+  <section class="controles">
+    <div class="fila-controles">
+      <input type="text" id="buscador" class="buscador" inputmode="numeric" placeholder="Buscar número (ej. 007, 250, 999)…" aria-label="Buscar número de boleto" />
+      <div class="filtros" role="group" aria-label="Filtrar por estado">
+        <button type="button" class="btn-pill activo" data-filtro="todos">Todos</button>
+        <button type="button" class="btn-pill" data-filtro="libre">Libres</button>
+        <button type="button" class="btn-pill" data-filtro="apartado">Apartados</button>
+        <button type="button" class="btn-pill" data-filtro="pagado">Pagados</button>
+      </div>
+    </div>
+    <div class="leyenda">
+      <div class="ley-item"><span class="cuadro" style="background:var(--libre-bg);border:1px solid var(--libre-border)"></span> Disponible</div>
+      <div class="ley-item"><span class="cuadro" style="background:var(--sel-bg)"></span> Tu selección</div>
+      <div class="ley-item"><span class="cuadro" style="background:var(--apt-bg)"></span> Apartado</div>
+      <div class="ley-item"><span class="cuadro" style="background:var(--pag-bg)"></span> Pagado</div>
+    </div>
+    <div class="suerte">
+      <span>Suerte rápida:</span>
+      <button type="button" class="btn-pill" data-azar="1">+1 boleto</button>
+      <button type="button" class="btn-pill" data-azar="3">+3 boletos</button>
+      <button type="button" class="btn-pill" data-azar="5">+5 boletos</button>
+      <button type="button" class="btn-pill" data-azar="10">+10 boletos</button>
+      <button type="button" class="btn-pill" id="btn-limpiar" style="margin-left:auto;color:#fca5a5">Limpiar</button>
+    </div>
+  </section>
+
+  <section id="grid" class="grid" aria-label="Lista de boletos">Cargando boletos…</section>
+
+  <section class="pasos" aria-label="Cómo participar">
+    <div class="paso"><b>1. Elige tus números</b><p>Toca los boletos azules disponibles o usa suerte rápida para que el sistema elija por ti. Al tocarlos se ponen verdes: esa es tu selección.</p></div>
+    <div class="paso"><b>2. Aparta por WhatsApp</b><p>Confirma con tu nombre y tu WhatsApp. Se abre el chat con tu apartado ya escrito, listo para enviar.</p></div>
+    <div class="paso"><b>3. Paga y manda comprobante</b><p>Te comparten los datos de Mercado Pago por WhatsApp. Tienes 2 horas para pagar y enviar tu comprobante; con eso tu boleto queda pagado.</p></div>
+  </section>
+
+  <details class="guia">
+    <summary>Para el organizador: cómo dejarla vendiendo entre todos (Supabase)</summary>
+    <div class="cuerpo">
+      <p>Esta página ya corre y se puede compartir tal cual para mostrarla y probarla. En este modo los apartados se guardan <strong>solo en el dispositivo de quien aparta</strong>, así que para vender en serio — que todos vean los mismos boletos apartados y pagados — conecta tu proyecto de Supabase:</p>
+      <p>1. En Supabase, abre <strong>SQL Editor</strong>, pega el SQL de abajo <strong>tal cual, sin escribir ni cambiar nada adentro</strong>, y toca <strong>Run</strong> (crea la tabla de 1,000 boletos y las funciones que la página usa).<br>
+      2. Tu PIN de administrador ya no va en el SQL: la primera vez que abras el <strong>Panel Admin</strong> aquí en la página, el PIN que escribas queda creado y en Supabase se guarda solo como huella cifrada (hash). Nadie lo ve: ni en el código, ni en el chat, ni escrito en ningún lado.<br>
+      3. De claves solo se necesita la <code>anon public</code> de Supabase (Settings → API), que es pública por diseño porque va visible en la página. Tu contraseña de Supabase y la clave <code>service_role</code> <strong>nunca</strong> se ponen en la página ni se comparten con nadie.<br>
+      No necesitas PowerShell ni instalar nada: la página vive en este enlace y se comparte por WhatsApp o Facebook.</p>
+      <pre id="sql-box">create table if not exists public.boletos (
+  numero text primary key,
+  estado text not null default 'libre' check (estado in ('libre','apartado','pagado')),
+  nombre text, telefono text, apartado_en timestamptz
+);
+insert into public.boletos (numero)
+select lpad(g::text, 3, '0') from generate_series(0, 999) g
+on conflict (numero) do nothing;
+alter table public.boletos enable row level security;
+create policy "lectura publica" on public.boletos for select using (true);
+
+create or replace function public.apartar_boletos(p_numeros text[], p_nombre text, p_telefono text)
+returns jsonb language plpgsql security definer as $$
+begin
+  if exists (select 1 from public.boletos where numero = any(p_numeros) and estado &lt;&gt; 'libre') then
+    return jsonb_build_object('ok', false, 'mensaje', 'Uno de esos números ya no está libre.');
+  end if;
+  update public.boletos set estado='apartado', nombre=p_nombre, telefono=p_telefono, apartado_en=now()
+  where numero = any(p_numeros);
+  return jsonb_build_object('ok', true);
+end $$;
+
+-- El PIN de administrador NO se escribe en este SQL: se crea desde el
+-- Panel Admin de la página y aquí solo se guarda su huella cifrada (hash).
+create table if not exists public.admin_config (
+  id int primary key default 1,
+  pin_hash text,
+  constraint admin_config_una_fila check (id = 1)
+);
+insert into public.admin_config (id) values (1) on conflict (id) do nothing;
+alter table public.admin_config enable row level security;
+
+create or replace function public.admin_configurar_pin(p_pin text)
+returns jsonb language plpgsql security definer as $$
+begin
+  if coalesce(length(p_pin), 0) &lt; 4 then
+    return jsonb_build_object('ok', false, 'mensaje', 'El PIN debe tener al menos 4 caracteres.');
+  end if;
+  if exists (select 1 from public.admin_config where id = 1 and pin_hash is not null) then
+    return jsonb_build_object('ok', false, 'mensaje', 'El PIN ya fue creado; entra con tu PIN.');
+  end if;
+  update public.admin_config
+  set pin_hash = encode(sha256(convert_to(p_pin, 'UTF8')), 'hex')
+  where id = 1;
+  return jsonb_build_object('ok', true);
+end $$;
+
+create or replace function public.admin_consultar_boletos(p_pin text)
+returns jsonb language plpgsql security definer as $$
+begin
+  if not exists (select 1 from public.admin_config where id = 1 and pin_hash is not null) then
+    return jsonb_build_object('ok', false, 'codigo', 'sin_pin', 'mensaje', 'Primero crea tu PIN de administrador.');
+  end if;
+  if (select pin_hash from public.admin_config where id = 1) &lt;&gt; encode(sha256(convert_to(p_pin, 'UTF8')), 'hex') then
+    return jsonb_build_object('ok', false, 'mensaje', 'PIN incorrecto.');
+  end if;
+  return jsonb_build_object('ok', true, 'boletos',
+    (select coalesce(jsonb_agg(to_jsonb(b) order by b.numero), '[]'::jsonb)
+     from public.boletos b where b.estado &lt;&gt; 'libre'));
+end $$;
+
+create or replace function public.admin_marcar_pagado(p_pin text, p_numero text)
+returns jsonb language plpgsql security definer as $$
+begin
+  if not exists (select 1 from public.admin_config where id = 1 and pin_hash is not null) then
+    return jsonb_build_object('ok', false, 'codigo', 'sin_pin', 'mensaje', 'Primero crea tu PIN de administrador.');
+  end if;
+  if (select pin_hash from public.admin_config where id = 1) &lt;&gt; encode(sha256(convert_to(p_pin, 'UTF8')), 'hex') then
+    return jsonb_build_object('ok', false, 'mensaje', 'PIN incorrecto.');
+  end if;
+  update public.boletos set estado='pagado' where numero = p_numero;
+  return jsonb_build_object('ok', true);
+end $$;
+
+create or replace function public.admin_liberar_boleto(p_pin text, p_numero text)
+returns jsonb language plpgsql security definer as $$
+begin
+  if not exists (select 1 from public.admin_config where id = 1 and pin_hash is not null) then
+    return jsonb_build_object('ok', false, 'codigo', 'sin_pin', 'mensaje', 'Primero crea tu PIN de administrador.');
+  end if;
+  if (select pin_hash from public.admin_config where id = 1) &lt;&gt; encode(sha256(convert_to(p_pin, 'UTF8')), 'hex') then
+    return jsonb_build_object('ok', false, 'mensaje', 'PIN incorrecto.');
+  end if;
+  update public.boletos set estado='libre', nombre=null, telefono=null, apartado_en=null where numero = p_numero;
+  return jsonb_build_object('ok', true);
+end $$;</pre>
+      <button type="button" class="btn-ghost" id="btn-copiar-sql">Copiar SQL</button>
+    </div>
+  </details>
+
+  <div class="pie-admin">
+    <button type="button" class="btn-admin" id="btn-admin">Panel Admin</button>
+  </div>
+</main>
+
+<div id="barra" class="barra">
+  <div>
+    <div id="resumen-sel" class="nums">0 boletos</div>
+    <div id="total-sel" class="total">$0 MXN</div>
+  </div>
+  <button type="button" class="btn-oro" id="btn-apartar">Apartar selección</button>
+</div>
+
+<!-- Modal Apartado -->
+<div id="modal-bg" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+  <div class="modal">
+    <h3 id="modal-titulo">Confirmar apartado</h3>
+    <p id="modal-nums" style="font-size:.92rem;color:#e2e8f0;line-height:1.5"></p>
+    <label for="inp-nombre">Nombre completo</label>
+    <input type="text" id="inp-nombre" placeholder="Ej. Juan Pérez" autocomplete="name" />
+    <label for="inp-tel">WhatsApp (10 dígitos)</label>
+    <input type="tel" id="inp-tel" placeholder="Ej. 3312345678" inputmode="numeric" autocomplete="tel" maxlength="13" />
+    <p style="font-size:.83rem;color:#94a3b8;margin:0 0 12px">Al confirmar se abre WhatsApp con tu apartado listo para enviar. Tu apartado dura 2 horas para que realices el pago.</p>
+    <div class="acciones">
+      <button type="button" class="btn-ghost" id="btn-cancelar-apartado">Cancelar</button>
+      <button type="button" id="btn-confirmar" class="btn-oro">Ir a WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal PIN Admin -->
+<div id="pin-bg" class="modal-bg" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h3>Panel Admin</h3>
+    <p id="pin-ayuda" style="color:#94a3b8;font-size:.85rem;margin:0 0 6px"></p>
+    <label for="inp-pin">PIN de administrador</label>
+    <input type="password" id="inp-pin" inputmode="numeric" placeholder="PIN" maxlength="12" />
+    <div class="acciones">
+      <button type="button" class="btn-ghost" id="btn-cancelar-pin">Cancelar</button>
+      <button type="button" class="btn-oro" id="btn-entrar-admin">Entrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Admin -->
+<div id="admin-bg" class="modal-bg" role="dialog" aria-modal="true">
+  <div class="modal modal-admin">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px">
+      <h3 style="margin:0">Administración de boletos</h3>
+      <button type="button" class="btn-ghost" id="btn-cerrar-admin">Cerrar</button>
+    </div>
+    <div id="admin-stats" class="stats"></div>
+    <div id="admin-lista" class="admin-lista"></div>
+  </div>
+</div>
+
+<!-- Modal Confirmación -->
+<div id="confirm-bg" class="modal-bg" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h3 id="confirm-titulo">Confirmar</h3>
+    <p id="confirm-texto" style="color:#e2e8f0;line-height:1.5"></p>
+    <div class="acciones">
+      <button type="button" class="btn-ghost" id="btn-confirm-no">Cancelar</button>
+      <button type="button" class="btn-oro" id="btn-confirm-si">Sí, continuar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status"></div>
+
+<script>
+  // ====== CONFIGURA AQUÍ CUANDO CONECTES TU SUPABASE ======
+  var SUPABASE_URL = "https://TU_PROYECTO.supabase.co";
+  var SUPABASE_ANON_KEY = "TU_ANON_KEY";
+  var TU_WHATSAPP = "5213335982161"; // WhatsApp de Moises VC (52 + 1 + 33 3598 2161)
+  // Sin Supabase, el organizador crea su PIN la primera vez que abre el Panel
+  // Admin; vive solo en memoria durante la sesión, nunca en el código.
+  var pinLocalSesion = null;
+  var PRECIO = 100;
+  var VIGENCIA_MS = 2 * 60 * 60 * 1000;
+  // =========================================================
+
+  var usaSupabase = SUPABASE_URL.indexOf("TU_PROYECTO") === -1 && SUPABASE_ANON_KEY.indexOf("TU_ANON_KEY") === -1 && typeof supabase !== "undefined";
+  var db = null;
+  try { if (usaSupabase) db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); } catch (e) { usaSupabase = false; }
+
+  var boletos = [];
+  var seleccionados = new Set();
+  var filtroEstado = "todos";
+  var pinAdminActual = "";
+
+  function $(id){ return document.getElementById(id); }
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg; t.classList.add("visible");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("visible"); }, 3400);
+  }
+
+  var confirmResolver = null;
+  function confirmarAccion(titulo, texto){
+    $("confirm-titulo").textContent = titulo;
+    $("confirm-texto").textContent = texto;
+    $("confirm-bg").classList.add("abierto");
+    return new Promise(function(res){ confirmResolver = res; });
+  }
+  function cerrarConfirm(valor){
+    $("confirm-bg").classList.remove("abierto");
+    if (confirmResolver){ confirmResolver(valor); confirmResolver = null; }
+  }
+  $("btn-confirm-si").addEventListener("click", function(){ cerrarConfirm(true); });
+  $("btn-confirm-no").addEventListener("click", function(){ cerrarConfirm(false); });
+
+  function crearBoletosBase(){
+    var arr = [];
+    for (var i = 0; i < 1000; i++){
+      arr.push({ numero: String(i).padStart(3, "0"), estado: "libre", nombre: null, telefono: null, apartado_en: null });
+    }
+    return arr;
+  }
+
+  function liberarVencidos(){
+    var ahora = Date.now(), cambio = false;
+    boletos.forEach(function(b){
+      if (b.estado === "apartado" && b.apartado_en && (ahora - new Date(b.apartado_en).getTime() > VIGENCIA_MS)){
+        b.estado = "libre"; b.nombre = null; b.telefono = null; b.apartado_en = null; cambio = true;
+      }
+    });
+    return cambio;
+  }
+
+  async function cargarBoletos(){
+    var badge = $("modo-badge");
+    if (usaSupabase && db){
+      badge.textContent = "Supabase en vivo";
+      try {
+        var res = await db.from("boletos").select("*").order("numero");
+        if (res.error) throw res.error;
+        boletos = res.data;
+      } catch (e) {
+        badge.textContent = "Modo prueba (revisar Supabase)";
+        if (!boletos.length) boletos = crearBoletosBase();
+      }
+    } else {
+      badge.textContent = "Modo prueba — conecta Supabase para vender";
+      if (!boletos.length) boletos = crearBoletosBase();
+    }
+    liberarVencidos();
+    actualizarContadores();
+    renderGrid();
+  }
+
+  function actualizarContadores(){
+    var libres = boletos.filter(function(b){ return b.estado === "libre"; }).length;
+    $("cnt-libres").textContent = libres.toLocaleString("es-MX");
+  }
+
+  function renderGrid(){
+    var texto = $("buscador").value.trim();
+    var grid = $("grid");
+    grid.innerHTML = "";
+    var frag = document.createDocumentFragment();
+    var count = 0;
+    boletos.forEach(function(b){
+      var coincideTexto = !texto || b.numero.indexOf(texto) !== -1;
+      var coincideEstado = filtroEstado === "todos" || b.estado === filtroEstado;
+      if (!coincideTexto || !coincideEstado) return;
+      count++;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = b.numero;
+      var esSel = seleccionados.has(b.numero);
+      btn.className = "boleto " + (esSel ? "seleccionado" : b.estado);
+      btn.setAttribute("aria-label", "Boleto " + b.numero + ", " + (esSel ? "seleccionado" : b.estado));
+      if (b.estado === "libre"){
+        btn.addEventListener("click", function(){
+          if (seleccionados.has(b.numero)) seleccionados.delete(b.numero); else seleccionados.add(b.numero);
+          renderGrid();
+        });
+      } else {
+        btn.disabled = true;
+      }
+      frag.appendChild(btn);
+    });
+    if (!count){
+      var p = document.createElement("p");
+      p.className = "vacio"; p.textContent = "No hay boletos con ese filtro.";
+      frag.appendChild(p);
+    }
+    grid.appendChild(frag);
+    actualizarBarra();
+  }
+
+  function actualizarBarra(){
+    var barra = $("barra");
+    var cant = seleccionados.size;
+    if (!cant){ barra.style.display = "none"; return; }
+    barra.style.display = "flex";
+    var nums = Array.from(seleccionados).sort();
+    $("resumen-sel").textContent = cant + " boleto" + (cant > 1 ? "s" : "") + ": " + nums.join(", ");
+    $("total-sel").textContent = "Total: $" + (cant * PRECIO).toLocaleString("es-MX") + " MXN";
+  }
+
+  document.querySelectorAll("[data-filtro]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      filtroEstado = btn.getAttribute("data-filtro");
+      document.querySelectorAll("[data-filtro]").forEach(function(b){ b.classList.remove("activo"); });
+      btn.classList.add("activo");
+      renderGrid();
+    });
+  });
+  document.querySelectorAll("[data-azar]").forEach(function(btn){
+    btn.addEventListener("click", function(){ elegirAzar(parseInt(btn.getAttribute("data-azar"), 10)); });
+  });
+  $("btn-limpiar").addEventListener("click", function(){ seleccionados.clear(); renderGrid(); });
+  $("buscador").addEventListener("input", renderGrid);
+
+  function elegirAzar(cant){
+    var disp = boletos.filter(function(b){ return b.estado === "libre" && !seleccionados.has(b.numero); }).map(function(b){ return b.numero; });
+    if (!disp.length){ toast("No hay más boletos libres disponibles."); return; }
+    var n = Math.min(cant, disp.length);
+    for (var i = 0; i < n; i++){
+      var idx = Math.floor(Math.random() * disp.length);
+      seleccionados.add(disp[idx]);
+      disp.splice(idx, 1);
+    }
+    renderGrid();
+    toast("Se agregaron " + n + " boleto(s) al azar.");
+  }
+
+  // --- Apartado ---
+  $("btn-apartar").addEventListener("click", function(){
+    var nums = Array.from(seleccionados).sort();
+    $("modal-nums").textContent = "Boletos: " + nums.join(", ") + " — Total: $" + (nums.length * PRECIO).toLocaleString("es-MX") + " MXN";
+    $("modal-bg").classList.add("abierto");
+    setTimeout(function(){ $("inp-nombre").focus(); }, 60);
+  });
+  $("btn-cancelar-apartado").addEventListener("click", function(){ $("modal-bg").classList.remove("abierto"); });
+
+  $("btn-confirmar").addEventListener("click", async function(){
+    var nombre = $("inp-nombre").value.trim();
+    var tel = $("inp-tel").value.replace(/\D/g, "");
+    if (!nombre || tel.length < 10){ toast("Escribe tu nombre y tu WhatsApp a 10 dígitos."); return; }
+    var nums = Array.from(seleccionados).sort();
+    var btn = $("btn-confirmar");
+    btn.disabled = true; btn.textContent = "Apartando…";
+    try {
+      if (usaSupabase && db){
+        var res = await db.rpc("apartar_boletos", { p_numeros: nums, p_nombre: nombre, p_telefono: tel });
+        if (res.error || !res.data || !res.data.ok){
+          toast((res.data && res.data.mensaje) || (res.error && res.error.message) || "No se pudo apartar.");
+          seleccionados.clear();
+          $("modal-bg").classList.remove("abierto");
+          await cargarBoletos();
+          return;
+        }
+        await cargarBoletos();
+      } else {
+        var ocupados = nums.filter(function(n){
+          var b = boletos.find(function(x){ return x.numero === n; });
+          return !b || b.estado !== "libre";
+        });
+        if (ocupados.length){
+          toast("Estos números ya no están libres: " + ocupados.join(", "));
+          seleccionados.clear();
+          $("modal-bg").classList.remove("abierto");
+          renderGrid();
+          return;
+        }
+        var ahora = new Date().toISOString();
+        boletos = boletos.map(function(b){
+          return nums.indexOf(b.numero) !== -1
+            ? { numero: b.numero, estado: "apartado", nombre: nombre, telefono: tel, apartado_en: ahora }
+            : b;
+        });
+        actualizarContadores();
+        renderGrid();
+      }
+    } finally {
+      btn.disabled = false; btn.textContent = "Ir a WhatsApp";
+    }
+    var msg = encodeURIComponent(
+      "Hola, aparté estos boletos para la Rifa con Causa:\n" +
+      "Boletos: " + nums.join(", ") + "\n" +
+      "Total: $" + (nums.length * PRECIO).toLocaleString("es-MX") + " MXN\n" +
+      "Nombre: " + nombre + "\n" +
+      "¿Me compartes los datos de Mercado Pago para realizar el pago?"
+    );
+    seleccionados.clear();
+    renderGrid();
+    $("modal-bg").classList.remove("abierto");
+    window.open("https://wa.me/" + TU_WHATSAPP + "?text=" + msg, "_blank");
+  });
+
+  // --- Admin ---
+  $("btn-admin").addEventListener("click", function(){
+    $("inp-pin").value = "";
+    $("pin-ayuda").textContent = usaSupabase
+      ? "Si es la primera vez, el PIN que escribas aquí se crea como tu PIN de administrador y en Supabase se guarda solo como huella cifrada: nadie más lo ve ni queda escrito en el código."
+      : (!pinLocalSesion
+        ? "Primera vez en este dispositivo: escribe el PIN que quieras usar como administrador. Solo vive en esta sesión; al conectar Supabase, tu PIN se crea aquí mismo, nunca en el SQL."
+        : "");
+    $("btn-entrar-admin").textContent = (!usaSupabase && !pinLocalSesion) ? "Crear PIN y entrar" : "Entrar";
+    $("pin-bg").classList.add("abierto");
+    setTimeout(function(){ $("inp-pin").focus(); }, 60);
+  });
+  $("btn-cancelar-pin").addEventListener("click", function(){ $("pin-bg").classList.remove("abierto"); });
+  $("btn-cerrar-admin").addEventListener("click", function(){ $("admin-bg").classList.remove("abierto"); });
+  $("inp-pin").addEventListener("keydown", function(e){ if (e.key === "Enter") $("btn-entrar-admin").click(); });
+  $("btn-entrar-admin").addEventListener("click", function(){ abrirAdmin($("inp-pin").value.trim()); });
+
+  async function abrirAdmin(pin){
+    if (!pin){ toast("Escribe el PIN de administrador."); return; }
+    var ocupados = [];
+    if (usaSupabase && db){
+      var res = await db.rpc("admin_consultar_boletos", { p_pin: pin });
+      if (!res.error && res.data && !res.data.ok && res.data.codigo === "sin_pin"){
+        var cfg = await db.rpc("admin_configurar_pin", { p_pin: pin });
+        if (cfg.error || !cfg.data || !cfg.data.ok){ toast((cfg.data && cfg.data.mensaje) || "No se pudo crear el PIN."); return; }
+        toast("PIN de administrador creado. Guárdalo bien: solo tú lo conoces.");
+        res = await db.rpc("admin_consultar_boletos", { p_pin: pin });
+      }
+      if (res.error || !res.data || !res.data.ok){ toast((res.data && res.data.mensaje) || "PIN incorrecto."); return; }
+      pinAdminActual = pin;
+      ocupados = res.data.boletos || [];
+    } else {
+      if (!pinLocalSesion){
+        if (pin.length < 4){ toast("Crea un PIN de al menos 4 caracteres."); return; }
+        pinLocalSesion = pin;
+      } else if (pin !== pinLocalSesion){ toast("PIN incorrecto."); return; }
+      pinAdminActual = pin;
+      ocupados = boletos.filter(function(b){ return b.estado !== "libre"; });
+    }
+    $("pin-bg").classList.remove("abierto");
+    var libres = boletos.filter(function(b){ return b.estado === "libre"; }).length;
+    var apartados = ocupados.filter(function(b){ return b.estado === "apartado"; });
+    var pagados = ocupados.filter(function(b){ return b.estado === "pagado"; });
+    $("admin-stats").innerHTML =
+      '<div class="stat"><small>Libres</small><strong>' + libres.toLocaleString("es-MX") + '</strong></div>' +
+      '<div class="stat"><small>Apartados</small><strong>' + apartados.length + '</strong></div>' +
+      '<div class="stat"><small>Pagados</small><strong>' + pagados.length + '</strong></div>' +
+      '<div class="stat"><small>Recaudado (pagados)</small><strong>$' + (pagados.length * PRECIO).toLocaleString("es-MX") + ' MXN</strong></div>' +
+      '<div class="stat"><small>Por cobrar (apartados)</small><strong>$' + (apartados.length * PRECIO).toLocaleString("es-MX") + ' MXN</strong></div>';
+    var lista = $("admin-lista");
+    lista.innerHTML = "";
+    if (!ocupados.length){
+      lista.innerHTML = '<p style="text-align:center;color:#94a3b8">Aún no hay boletos apartados ni pagados.</p>';
+    }
+    ocupados.slice().sort(function(a, b){ return a.numero.localeCompare(b.numero); }).forEach(function(b){
+      var card = document.createElement("div");
+      card.className = "admin-card";
+      var hora = b.apartado_en ? new Date(b.apartado_en).toLocaleString("es-MX") : "—";
+      var info = document.createElement("div");
+      info.className = "info";
+      var numB = document.createElement("b");
+      numB.textContent = b.numero;
+      var badgeSpan = document.createElement("span");
+      badgeSpan.className = b.estado === "pagado" ? "badge-pag" : "badge-apt";
+      badgeSpan.textContent = b.estado === "pagado" ? "Pagado" : "Apartado";
+      var lineaDatos = document.createElement("span");
+      lineaDatos.textContent = (b.nombre || "—") + " • " + (b.telefono || "—");
+      var lineaHora = document.createElement("small");
+      lineaHora.style.color = "#94a3b8";
+      lineaHora.textContent = hora;
+      info.appendChild(numB);
+      info.appendChild(document.createTextNode(" "));
+      info.appendChild(badgeSpan);
+      info.appendChild(document.createElement("br"));
+      info.appendChild(lineaDatos);
+      info.appendChild(document.createElement("br"));
+      info.appendChild(lineaHora);
+      var acc = document.createElement("div");
+      acc.style.display = "flex"; acc.style.gap = "6px"; acc.style.flexWrap = "wrap";
+      if (b.estado === "apartado"){
+        var btnPag = document.createElement("button");
+        btnPag.type = "button"; btnPag.className = "btn-sm"; btnPag.style.background = "#16a34a"; btnPag.style.color = "#fff";
+        btnPag.textContent = "Marcar pagado";
+        btnPag.addEventListener("click", function(){ marcarPagado(b.numero); });
+        acc.appendChild(btnPag);
+      }
+      var btnLib = document.createElement("button");
+      btnLib.type = "button"; btnLib.className = "btn-sm"; btnLib.style.background = "#334155"; btnLib.style.color = "#fff";
+      btnLib.textContent = "Liberar";
+      btnLib.addEventListener("click", function(){ liberarBoleto(b.numero); });
+      acc.appendChild(btnLib);
+      card.appendChild(info); card.appendChild(acc);
+      lista.appendChild(card);
+    });
+    $("admin-bg").classList.add("abierto");
+  }
+
+  async function refrescarAdmin(){
+    await cargarBoletos();
+    if (pinAdminActual) abrirAdmin(pinAdminActual);
+  }
+
+  async function marcarPagado(numero){
+    var ok = await confirmarAccion("Marcar pagado", "¿Marcar el boleto " + numero + " como pagado?");
+    if (!ok) return;
+    if (usaSupabase && db){
+      var res = await db.rpc("admin_marcar_pagado", { p_pin: pinAdminActual, p_numero: numero });
+      if (res.error || !res.data || !res.data.ok){ toast((res.data && res.data.mensaje) || "No se pudo actualizar."); return; }
+    } else {
+      boletos = boletos.map(function(b){ return b.numero === numero ? Object.assign({}, b, { estado: "pagado" }) : b; });
+    }
+    toast("Boleto " + numero + " marcado como pagado.");
+    refrescarAdmin();
+  }
+
+  async function liberarBoleto(numero){
+    var ok = await confirmarAccion("Liberar boleto", "¿Liberar el boleto " + numero + "? Volverá a estar disponible.");
+    if (!ok) return;
+    if (usaSupabase && db){
+      var res = await db.rpc("admin_liberar_boleto", { p_pin: pinAdminActual, p_numero: numero });
+      if (res.error || !res.data || !res.data.ok){ toast((res.data && res.data.mensaje) || "No se pudo liberar."); return; }
+    } else {
+      boletos = boletos.map(function(b){
+        return b.numero === numero ? { numero: b.numero, estado: "libre", nombre: null, telefono: null, apartado_en: null } : b;
+      });
+    }
+    toast("Boleto " + numero + " liberado.");
+    refrescarAdmin();
+  }
+
+  $("btn-copiar-sql").addEventListener("click", function(){
+    var txt = $("sql-box").textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ toast("SQL copiado. Pégalo en el SQL Editor de Supabase."); }, function(){ toast("No se pudo copiar; selecciona el texto manualmente."); });
+    } else { toast("Selecciona el texto del SQL y cópialo manualmente."); }
+  });
+
+  // Cerrar modales tocando el fondo
+  document.querySelectorAll(".modal-bg").forEach(function(bg){
+    bg.addEventListener("click", function(e){ if (e.target === bg) bg.classList.remove("abierto"); });
+  });
+
+  // Revisar vencimientos cada minuto
+  setInterval(function(){ if (liberarVencidos()){ actualizarContadores(); renderGrid(); } }, 60000);
+
+  cargarBoletos();
+</script>
+</body>
+</html>
