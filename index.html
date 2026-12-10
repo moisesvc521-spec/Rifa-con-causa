@@ -89,6 +89,21 @@
   .toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(90px + var(--bottom-pad));background:#0b1a30;border:1px solid var(--gold);color:#fff;padding:12px 18px;border-radius:10px;font-size:.9rem;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:200;max-width:92vw;text-align:center}
   .toast.visible{opacity:1;transform:translateX(-50%) translateY(0)}
   .vacio{grid-column:1/-1;text-align:center;color:#94a3b8;padding:18px 0}
+  .progreso-wrap{background:var(--navy-2);border:1px solid rgba(212,175,55,.25);border-radius:12px;padding:14px 16px;margin-bottom:18px}
+  .progreso-wrap .progreso-top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:.9rem;color:#cbd5e1;margin-bottom:10px}
+  .progreso-wrap .progreso-top strong{color:var(--gold)}
+  .progreso-bar{height:14px;background:#081324;border-radius:999px;overflow:hidden;border:1px solid #233c63}
+  .progreso-fill{height:100%;background:linear-gradient(90deg,#b8962e,var(--gold),var(--gold-soft));width:0%;transition:width .6s ease;border-radius:999px}
+  .progreso-wrap p{margin:8px 0 0;font-size:.84rem;color:var(--muted);line-height:1.5}
+  .sorteo-banner{display:none;background:linear-gradient(160deg,#1a1200,#2a1f00);border:2px solid var(--gold);border-radius:16px;padding:22px 18px;text-align:center;margin-bottom:18px}
+  .sorteo-banner.visible{display:block}
+  .sorteo-banner .sorteo-kicker{font-size:.82rem;letter-spacing:1.2px;text-transform:uppercase;color:var(--gold-soft);font-weight:800}
+  .sorteo-banner .sorteo-numero{font-size:clamp(3.2rem,10vw,5.2rem);font-weight:900;line-height:1;color:#fff;letter-spacing:4px;margin:10px 0 4px;font-variant-numeric:tabular-nums}
+  .sorteo-banner .sorteo-numero.girando{color:var(--gold-soft)}
+  .sorteo-banner .sorteo-nombre{font-size:1.15rem;color:#fff;font-weight:700}
+  .sorteo-banner .sorteo-detalle{color:#cbd5e1;font-size:.92rem;line-height:1.5;margin-top:6px}
+  .sorteo-banner .sorteo-premio{display:inline-block;margin-top:12px;background:var(--gold);color:#111827;font-weight:800;padding:8px 16px;border-radius:999px;font-size:.95rem}
+  .boleto.ganador{background:var(--gold)!important;color:#111827!important;border-color:#fff!important;box-shadow:0 0 0 3px rgba(212,175,55,.55);text-decoration:none!important;opacity:1!important}
   @media (max-width:560px){
     .grid{grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
     .barra{flex-direction:column;align-items:stretch;text-align:center}
@@ -96,21 +111,21 @@
     .top-bar{justify-content:center;text-align:center}
   }
   @media (prefers-reduced-motion: reduce){
-    .boleto{transition:none} html{scroll-behavior:auto}
+    .boleto{transition:none} html{scroll-behavior:auto} .progreso-fill{transition:none}
   }
 </style>
 </head>
 <body>
 
 <div class="top-bar">
-  <span>1,000 boletos (000 al 999) • Sorteo en vivo por Facebook, 10:00 PM</span>
+  <span>1,000 boletos (000 al 999) • El sorteo arranca solo al pagarse los 1,000 boletos</span>
   <span>Pagos a cuenta de <strong>Mercado Pago</strong> <span id="modo-badge" class="modo-tag">Cargando…</span></span>
 </div>
 
 <section class="hero">
   <div class="badge-causa">APOYO GASTOS MÉDICOS • FAMILIAR HOSPITALIZADO</div>
   <h1>RIFA CON <span>CAUSA</span></h1>
-  <p>Premio de <strong>$10,000 pesos</strong> • Solo 1,000 boletos a <strong>$100 c/u</strong>. Toca tus números libres o usa suerte rápida, aparta en segundos y envía tu comprobante por WhatsApp.</p>
+  <p>Premio de <strong>$10,000 pesos</strong> • Solo 1,000 boletos a <strong>$100 c/u</strong>. Toca tus números libres o usa suerte rápida, aparta en segundos y envía tu comprobante por WhatsApp. <strong>Sin horario fijo:</strong> en cuanto se paguen los 1,000 boletos, el sorteo se realiza automáticamente aquí mismo y elige un número al azar entre todos los pagados.</p>
 </section>
 
 <main class="wrap">
@@ -118,7 +133,24 @@
     <div class="ficha-item"><small>Premio</small><strong>$10,000 MXN</strong></div>
     <div class="ficha-item"><small>Boleto</small><strong>$100 MXN</strong></div>
     <div class="ficha-item"><small>Libres</small><strong id="cnt-libres">1,000</strong></div>
+    <div class="ficha-item"><small>Pagados</small><strong id="cnt-pagados">0 / 1,000</strong></div>
+    <div class="ficha-item"><small>Faltan por pagarse</small><strong id="cnt-faltan">1,000</strong></div>
+    <div class="ficha-item"><small>Sorteo</small><strong style="font-size:1rem;line-height:1.3">Automático al completar 1,000 pagados</strong></div>
     <div class="ficha-item"><small>Vigencia del apartado</small><strong>2 horas</strong></div>
+  </section>
+
+  <section class="progreso-wrap" aria-label="Avance hacia el sorteo">
+    <div class="progreso-top"><span>Avance: <strong id="progreso-texto">0 de 1,000 boletos pagados</strong></span><span id="progreso-pct">0%</span></div>
+    <div class="progreso-bar" role="progressbar" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0" id="progreso-bar"><div class="progreso-fill" id="progreso-fill"></div></div>
+    <p id="progreso-ayuda">Faltan 1,000 boletos por pagarse para que el sorteo arranque solo. Apartado no cuenta como pagado: solo cuentan los boletos marcados como pagados.</p>
+  </section>
+
+  <section id="sorteo-banner" class="sorteo-banner" aria-live="polite" aria-label="Resultado del sorteo">
+    <div class="sorteo-kicker" id="sorteo-kicker">¡Se completaron los 1,000 boletos pagados!</div>
+    <div class="sorteo-numero" id="sorteo-numero">---</div>
+    <div class="sorteo-nombre" id="sorteo-nombre">Realizando sorteo…</div>
+    <p class="sorteo-detalle" id="sorteo-detalle">El sistema está eligiendo un número al azar entre los 1,000 boletos pagados.</p>
+    <span class="sorteo-premio" id="sorteo-premio" style="display:none">Premio: $10,000 MXN</span>
   </section>
 
   <section class="controles">
@@ -152,13 +184,14 @@
   <section class="pasos" aria-label="Cómo participar">
     <div class="paso"><b>1. Elige tus números</b><p>Toca los boletos azules disponibles o usa suerte rápida para que el sistema elija por ti. Al tocarlos se ponen verdes: esa es tu selección.</p></div>
     <div class="paso"><b>2. Aparta por WhatsApp</b><p>Confirma con tu nombre y tu WhatsApp. Se abre el chat con tu apartado ya escrito, listo para enviar.</p></div>
-    <div class="paso"><b>3. Paga y manda comprobante</b><p>Te comparten los datos de Mercado Pago por WhatsApp. Tienes 2 horas para pagar y enviar tu comprobante; con eso tu boleto queda pagado.</p></div>
+    <div class="paso"><b>3. Paga y manda comprobante</b><p>Te comparten los datos de Mercado Pago por WhatsApp. Tienes 2 horas para pagar y enviar tu comprobante; con eso tu boleto queda pagado. En cuanto se paguen los 1,000 boletos, el sorteo arranca solo aquí mismo, sin esperar ninguna hora: el sistema elige un número al azar entre todos los pagados y muestra al ganador en esta página.</p></div>
   </section>
 
   <details class="guia">
     <summary>Para el organizador: cómo dejarla vendiendo entre todos (Supabase)</summary>
     <div class="cuerpo">
       <p>Esta página ya corre y se puede compartir tal cual para mostrarla y probarla. En este modo los apartados se guardan <strong>solo en el dispositivo de quien aparta</strong>, así que para vender en serio — que todos vean los mismos boletos apartados y pagados — conecta tu proyecto de Supabase:</p>
+      <p><strong>Sorteo automático:</strong> ya no hay hora fija. Cuando los 1,000 boletos estén marcados como <strong>pagados</strong>, la página realiza el sorteo sola y elige un número al azar. Con Supabase conectado, el SQL de abajo también crea la tabla del resultado: el ganador se guarda una sola vez en la base y todos los visitantes ven el mismo número ganador, sin que se vuelva a sortear. En modo prueba el sorteo corre igual, pero solo en la sesión abierta.</p>
       <p>1. En Supabase, abre <strong>SQL Editor</strong>, pega el SQL de abajo <strong>tal cual, sin escribir ni cambiar nada adentro</strong>, y toca <strong>Run</strong> (crea la tabla de 1,000 boletos y las funciones que la página usa).<br>
       2. Tu PIN de administrador ya no va en el SQL: la primera vez que abras el <strong>Panel Admin</strong> aquí en la página, el PIN que escribas queda creado y en Supabase se guarda solo como huella cifrada (hash). Nadie lo ve: ni en el código, ni en el chat, ni escrito en ningún lado.<br>
       3. De claves solo se necesita la <code>anon public</code> de Supabase (Settings → API), que es pública por diseño porque va visible en la página. Tu contraseña de Supabase y la clave <code>service_role</code> <strong>nunca</strong> se ponen en la página ni se comparten con nadie.<br>
@@ -248,6 +281,60 @@ begin
   end if;
   update public.boletos set estado='libre', nombre=null, telefono=null, apartado_en=null where numero = p_numero;
   return jsonb_build_object('ok', true);
+end $$;
+
+-- ===== SORTEO AUTOMÁTICO AL PAGARSE LOS 1,000 BOLETOS =====
+-- El ganador se guarda una sola vez; si ya existe, nunca se vuelve a sortear.
+create table if not exists public.sorteo_resultado (
+  id int primary key default 1,
+  numero_ganador text,
+  nombre_ganador text,
+  realizado_en timestamptz,
+  constraint sorteo_una_fila check (id = 1)
+);
+insert into public.sorteo_resultado (id) values (1) on conflict (id) do nothing;
+alter table public.sorteo_resultado enable row level security;
+create policy "lectura publica sorteo" on public.sorteo_resultado for select using (true);
+
+create or replace function public.sorteo_obtener()
+returns jsonb language plpgsql security definer as $$
+declare v_num text; v_nom text; v_fecha timestamptz;
+begin
+  select numero_ganador, nombre_ganador, realizado_en into v_num, v_nom, v_fecha
+  from public.sorteo_resultado where id = 1;
+  if v_num is null then
+    return jsonb_build_object('ok', true, 'realizado', false);
+  end if;
+  return jsonb_build_object('ok', true, 'realizado', true,
+    'numero', v_num, 'nombre', v_nom, 'realizado_en', v_fecha);
+end $$;
+
+create or replace function public.sorteo_realizar()
+returns jsonb language plpgsql security definer as $$
+declare v_num text; v_nom text; v_fecha timestamptz; v_pagados int;
+begin
+  -- Si ya hay ganador guardado, se devuelve el mismo y no se sortea de nuevo.
+  select numero_ganador, nombre_ganador, realizado_en into v_num, v_nom, v_fecha
+  from public.sorteo_resultado where id = 1 for update;
+  if v_num is not null then
+    return jsonb_build_object('ok', true, 'realizado', true, 'ya_existia', true,
+      'numero', v_num, 'nombre', v_nom, 'realizado_en', v_fecha);
+  end if;
+  select count(*) into v_pagados from public.boletos where estado = 'pagado';
+  if v_pagados &lt; 1000 then
+    return jsonb_build_object('ok', false, 'realizado', false,
+      'mensaje', 'Aún no se pagan los 1,000 boletos.', 'pagados', v_pagados);
+  end if;
+  -- Elige al azar solo entre boletos pagados.
+  select numero, nombre into v_num, v_nom
+  from public.boletos where estado = 'pagado'
+  order by random() limit 1;
+  v_fecha := now();
+  update public.sorteo_resultado
+  set numero_ganador = v_num, nombre_ganador = v_nom, realizado_en = v_fecha
+  where id = 1;
+  return jsonb_build_object('ok', true, 'realizado', true, 'ya_existia', false,
+    'numero', v_num, 'nombre', v_nom, 'realizado_en', v_fecha);
 end $$;</pre>
       <button type="button" class="btn-ghost" id="btn-copiar-sql">Copiar SQL</button>
     </div>
@@ -343,6 +430,11 @@ end $$;</pre>
   var seleccionados = new Set();
   var filtroEstado = "todos";
   var pinAdminActual = "";
+  var ganadorNumero = null;
+  var ganadorNombre = null;
+  var ganadorFecha = null;
+  var sorteoEnCurso = false;
+  var sorteoAnimado = false;
 
   function $(id){ return document.getElementById(id); }
 
@@ -385,6 +477,110 @@ end $$;</pre>
     return cambio;
   }
 
+  function numeroAleatorioSeguro(maxExclusivo){
+    if (window.crypto && window.crypto.getRandomValues){
+      var arr = new Uint32Array(1);
+      var limite = Math.floor(4294967296 / maxExclusivo) * maxExclusivo;
+      var v;
+      do { window.crypto.getRandomValues(arr); v = arr[0]; } while (v >= limite);
+      return v % maxExclusivo;
+    }
+    return Math.floor(Math.random() * maxExclusivo);
+  }
+
+  function contarPagados(){
+    return boletos.filter(function(b){ return b.estado === "pagado"; }).length;
+  }
+
+  function mostrarGanador(numero, nombre, fecha, animar){
+    ganadorNumero = numero; ganadorNombre = nombre || null; ganadorFecha = fecha || null;
+    var banner = $("sorteo-banner");
+    banner.classList.add("visible");
+    var boleto = boletos.find(function(b){ return b.numero === numero; });
+    var nombreFinal = nombre || (boleto && boleto.nombre) || "Sin nombre registrado";
+    var detalle = "Boleto pagado • Premio de $10,000 MXN.";
+    if (fecha){
+      try { detalle += " Sorteo realizado el " + new Date(fecha).toLocaleString("es-MX") + "."; } catch(e){}
+    }
+    detalle += " El organizador contactará al ganador por WhatsApp para entregar el premio.";
+    if (animar && !sorteoAnimado){
+      sorteoAnimado = true;
+      $("sorteo-kicker").textContent = "¡Se completaron los 1,000 boletos pagados! Sorteando…";
+      $("sorteo-nombre").textContent = "Eligiendo número al azar…";
+      $("sorteo-detalle").textContent = "El sistema está eligiendo un número al azar entre los 1,000 boletos pagados.";
+      $("sorteo-premio").style.display = "none";
+      var numEl = $("sorteo-numero");
+      numEl.classList.add("girando");
+      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reduce){
+        numEl.classList.remove("girando");
+        numEl.textContent = numero;
+        $("sorteo-kicker").textContent = "¡Tenemos ganador!";
+        $("sorteo-nombre").textContent = nombreFinal;
+        $("sorteo-detalle").textContent = detalle;
+        $("sorteo-premio").style.display = "inline-block";
+        renderGrid();
+        return;
+      }
+      var inicio = Date.now();
+      var intervalo = setInterval(function(){
+        numEl.textContent = String(numeroAleatorioSeguro(1000)).padStart(3, "0");
+        if (Date.now() - inicio > 2600){
+          clearInterval(intervalo);
+          numEl.classList.remove("girando");
+          numEl.textContent = numero;
+          $("sorteo-kicker").textContent = "¡Tenemos ganador!";
+          $("sorteo-nombre").textContent = nombreFinal;
+          $("sorteo-detalle").textContent = detalle;
+          $("sorteo-premio").style.display = "inline-block";
+          renderGrid();
+          try { banner.scrollIntoView({ behavior: "smooth", block: "center" }); } catch(e){}
+        }
+      }, 70);
+    } else {
+      $("sorteo-numero").textContent = numero;
+      $("sorteo-numero").classList.remove("girando");
+      $("sorteo-kicker").textContent = "¡Tenemos ganador!";
+      $("sorteo-nombre").textContent = nombreFinal;
+      $("sorteo-detalle").textContent = detalle;
+      $("sorteo-premio").style.display = "inline-block";
+    }
+    renderGrid();
+  }
+
+  async function verificarSorteoAutomatico(){
+    if (ganadorNumero || sorteoEnCurso) return;
+    if (contarPagados() < 1000) return;
+    sorteoEnCurso = true;
+    try {
+      if (usaSupabase && db){
+        var res = await db.rpc("sorteo_realizar");
+        if (!res.error && res.data && res.data.ok && res.data.realizado && res.data.numero){
+          mostrarGanador(res.data.numero, res.data.nombre, res.data.realizado_en, !res.data.ya_existia);
+          return;
+        }
+        // Si la función aún no existe en Supabase (SQL sin actualizar), se sortea local como respaldo.
+        if (res.error) console.warn("sorteo_realizar no disponible:", res.error.message);
+      }
+      var pagados = boletos.filter(function(b){ return b.estado === "pagado"; });
+      if (pagados.length < 1000) return;
+      var elegido = pagados[numeroAleatorioSeguro(pagados.length)];
+      mostrarGanador(elegido.numero, elegido.nombre, new Date().toISOString(), true);
+    } finally {
+      sorteoEnCurso = false;
+    }
+  }
+
+  async function consultarGanadorGuardado(){
+    if (!usaSupabase || !db || ganadorNumero) return;
+    try {
+      var res = await db.rpc("sorteo_obtener");
+      if (!res.error && res.data && res.data.ok && res.data.realizado && res.data.numero){
+        mostrarGanador(res.data.numero, res.data.nombre, res.data.realizado_en, false);
+      }
+    } catch(e){ /* la función puede no existir si el SQL aún no se actualizó */ }
+  }
+
   async function cargarBoletos(){
     var badge = $("modo-badge");
     if (usaSupabase && db){
@@ -404,11 +600,30 @@ end $$;</pre>
     liberarVencidos();
     actualizarContadores();
     renderGrid();
+    await consultarGanadorGuardado();
+    await verificarSorteoAutomatico();
   }
 
   function actualizarContadores(){
     var libres = boletos.filter(function(b){ return b.estado === "libre"; }).length;
+    var pagados = contarPagados();
+    var faltan = Math.max(0, 1000 - pagados);
     $("cnt-libres").textContent = libres.toLocaleString("es-MX");
+    var cp = $("cnt-pagados"); if (cp) cp.textContent = pagados.toLocaleString("es-MX") + " / 1,000";
+    var cf = $("cnt-faltan"); if (cf) cf.textContent = faltan.toLocaleString("es-MX");
+    var pct = Math.round((pagados / 1000) * 1000) / 10;
+    var fill = $("progreso-fill"); if (fill) fill.style.width = pct + "%";
+    var pt = $("progreso-texto"); if (pt) pt.textContent = pagados.toLocaleString("es-MX") + " de 1,000 boletos pagados";
+    var pp = $("progreso-pct"); if (pp) pp.textContent = (pct % 1 === 0 ? pct.toFixed(0) : pct.toFixed(1)) + "%";
+    var bar = $("progreso-bar"); if (bar) bar.setAttribute("aria-valuenow", String(pagados));
+    var ayuda = $("progreso-ayuda");
+    if (ayuda){
+      ayuda.textContent = ganadorNumero
+        ? "¡Sorteo realizado! El número ganador es el " + ganadorNumero + "."
+        : (faltan === 0
+          ? "Ya se pagaron los 1,000 boletos: el sorteo se realiza automáticamente."
+          : "Faltan " + faltan.toLocaleString("es-MX") + " boleto" + (faltan === 1 ? "" : "s") + " por pagarse para que el sorteo arranque solo. Apartado no cuenta como pagado: solo cuentan los boletos marcados como pagados.");
+    }
   }
 
   function renderGrid(){
@@ -426,9 +641,11 @@ end $$;</pre>
       btn.type = "button";
       btn.textContent = b.numero;
       var esSel = seleccionados.has(b.numero);
-      btn.className = "boleto " + (esSel ? "seleccionado" : b.estado);
-      btn.setAttribute("aria-label", "Boleto " + b.numero + ", " + (esSel ? "seleccionado" : b.estado));
-      if (b.estado === "libre"){
+      var esGanador = ganadorNumero && b.numero === ganadorNumero;
+      btn.className = "boleto " + (esGanador ? "ganador" : (esSel ? "seleccionado" : b.estado));
+      btn.setAttribute("aria-label", "Boleto " + b.numero + ", " + (esGanador ? "ganador del sorteo" : (esSel ? "seleccionado" : b.estado)));
+      if (esGanador){ btn.disabled = true; }
+      else if (b.estado === "libre"){
         btn.addEventListener("click", function(){
           if (seleccionados.has(b.numero)) seleccionados.delete(b.numero); else seleccionados.add(b.numero);
           renderGrid();
