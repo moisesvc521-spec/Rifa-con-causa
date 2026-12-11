@@ -99,6 +99,21 @@
   .sorteo-banner .sorteo-detalle{color:#cbd5e1;font-size:.92rem;line-height:1.5;margin-top:6px}
   .sorteo-banner .sorteo-premio{display:inline-block;margin-top:12px;background:var(--gold);color:#111827;font-weight:800;padding:8px 16px;border-radius:999px;font-size:.95rem}
   .boleto.ganador{background:var(--gold)!important;color:#111827!important;border-color:#fff!important;box-shadow:0 0 0 3px rgba(212,175,55,.55);text-decoration:none!important;opacity:1!important}
+  .pago-card{background:var(--navy-2);border:1px solid rgba(212,175,55,.35);border-radius:14px;padding:18px;margin-bottom:18px}
+  .pago-card h2{margin:0 0 6px;font-size:1.15rem;color:var(--gold)}
+  .pago-card p{margin:0 0 14px;color:#cbd5e1;font-size:.92rem;line-height:1.55}
+  .clabe-row{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+  .clabe-box{flex:1 1 260px;background:#071120;border:1px solid #2b4c7e;border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;justify-content:center}
+  .clabe-box small{color:var(--muted);font-size:.76rem;text-transform:uppercase;letter-spacing:.6px}
+  .clabe-valor{font-size:1.18rem;font-weight:800;letter-spacing:1.2px;color:#fff;word-break:break-all;font-variant-numeric:tabular-nums;margin-top:4px}
+  .clabe-vacia{color:#94a3b8;font-size:.92rem;font-weight:600;margin-top:4px;line-height:1.45}
+  .admin-clabe{background:#071120;border:1px solid rgba(212,175,55,.35);border-radius:12px;padding:14px;margin-bottom:14px}
+  .admin-clabe h4{margin:0 0 4px;color:var(--gold);font-size:1rem}
+  .admin-clabe p{margin:0 0 10px;color:#94a3b8;font-size:.85rem;line-height:1.5}
+  .admin-clabe label{font-size:.88rem;color:#cbd5e1;font-weight:600}
+  .admin-clabe input{width:100%;padding:11px;margin:6px 0 10px;border-radius:8px;border:1px solid #2b4c7e;background:#081324;color:#fff;font-size:1.05rem;letter-spacing:1px}
+  .admin-clabe .fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .admin-clabe .estado{font-size:.83rem;color:#94a3b8}
   @media (max-width:560px){
     .grid{grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
     .barra{flex-direction:column;align-items:stretch;text-align:center}
@@ -114,13 +129,13 @@
 
 <div class="top-bar">
   <span>100 boletos (000 al 099) • El sorteo arranca solo al pagarse los 100 boletos</span>
-  <span>Pagos a cuenta de <strong>Mercado Pago</strong> <span id="modo-badge" class="modo-tag">Cargando…</span></span>
+  <span>Pago por transferencia <strong>SPEI a ARQ</strong> • $200 por boleto <span id="modo-badge" class="modo-tag">Cargando…</span></span>
 </div>
 
 <section class="hero">
   <div class="badge-causa">APOYO GASTOS MÉDICOS • FAMILIAR HOSPITALIZADO</div>
   <h1>RIFA CON <span>CAUSA</span></h1>
-  <p>Premio de <strong>$10,000 pesos</strong> • Solo 100 boletos a <strong>$200 c/u</strong>. Toca tus números libres o usa suerte rápida, aparta en segundos y envía tu comprobante por WhatsApp. <strong>Sin horario fijo:</strong> en cuanto se paguen los 100 boletos, el sorteo se realiza automáticamente aquí mismo y elige un número al azar entre todos los pagados.</p>
+  <p>Premio de <strong>$10,000 pesos</strong> • Solo 100 boletos a <strong>$200 c/u</strong>. Toca tus números libres o usa suerte rápida, aparta en segundos, paga por transferencia SPEI a la cuenta ARQ y envía tu comprobante por WhatsApp. <strong>Sin horario fijo:</strong> en cuanto se paguen los 100 boletos, el sorteo se realiza automáticamente aquí mismo y elige un número al azar entre todos los pagados.</p>
 </section>
 
 <main class="wrap">
@@ -138,6 +153,19 @@
     <div class="progreso-top"><span>Avance: <strong id="progreso-texto">0 de 100 boletos pagados</strong></span><span id="progreso-pct">0%</span></div>
     <div class="progreso-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progreso-bar"><div class="progreso-fill" id="progreso-fill"></div></div>
     <p id="progreso-ayuda">Faltan 100 boletos por pagarse para que el sorteo arranque solo. Apartado no cuenta como pagado: solo cuentan los boletos marcados como pagados.</p>
+  </section>
+
+  <section class="pago-card" aria-label="Datos para pagar por transferencia SPEI">
+    <h2>Paga por transferencia SPEI a ARQ</h2>
+    <p>El pago es por <strong>transferencia SPEI a la cuenta ARQ (antes DolarApp)</strong>, <strong>$200 MXN por boleto</strong>, desde cualquier banco. Copia la CLABE, haz tu transferencia por el total de tus boletos y manda el comprobante por WhatsApp. Tu boleto se marca como pagado en cuanto se confirma tu transferencia.</p>
+    <div class="clabe-row">
+      <div class="clabe-box">
+        <small>CLABE interbancaria — ARQ</small>
+        <div id="clabe-display" class="clabe-vacia">Cargando CLABE…</div>
+      </div>
+      <button type="button" class="btn-oro" id="btn-copiar-clabe" disabled>Copiar CLABE</button>
+    </div>
+    <p style="margin:12px 0 0;font-size:.84rem;color:#94a3b8">Concepto sugerido: tu nombre y tus números de boleto. Guarda tu comprobante y envíalo por WhatsApp para que tu pago quede registrado.</p>
   </section>
 
   <section id="sorteo-banner" class="sorteo-banner" aria-live="polite" aria-label="Resultado del sorteo">
@@ -179,7 +207,7 @@
   <section class="pasos" aria-label="Cómo participar">
     <div class="paso"><b>1. Elige tus números</b><p>Toca los boletos azules disponibles o usa suerte rápida para que el sistema elija por ti. Al tocarlos se ponen verdes: esa es tu selección.</p></div>
     <div class="paso"><b>2. Aparta por WhatsApp</b><p>Confirma con tu nombre y tu WhatsApp. Se abre el chat con tu apartado ya escrito, listo para enviar.</p></div>
-    <div class="paso"><b>3. Paga y manda comprobante</b><p>Te comparten los datos de Mercado Pago por WhatsApp. Tienes 2 horas para pagar y enviar tu comprobante; con eso tu boleto queda pagado. En cuanto se paguen los 100 boletos, el sorteo arranca solo aquí mismo, sin esperar ninguna hora: el sistema elige un número al azar entre todos los pagados y muestra al ganador en esta página.</p></div>
+    <div class="paso"><b>3. Paga por SPEI y manda comprobante</b><p>Paga por transferencia SPEI a la cuenta ARQ con la CLABE de esta página: $200 por boleto. Tienes 2 horas para pagar y enviar tu comprobante por WhatsApp; el organizador confirma tu transferencia y marca tu boleto como pagado. En cuanto se paguen los 100 boletos, el sorteo arranca solo aquí mismo, sin esperar ninguna hora: el sistema elige un número al azar entre todos los pagados y muestra al ganador en esta página.</p></div>
   </section>
 
 
@@ -234,6 +262,16 @@
       <h3 style="margin:0">Administración de boletos</h3>
       <button type="button" class="btn-ghost" id="btn-cerrar-admin">Cerrar</button>
     </div>
+    <div class="admin-clabe">
+      <h4>CLABE de ARQ para recibir pagos SPEI</h4>
+      <p>Escribe aquí la CLABE interbancaria (18 dígitos) de tu cuenta ARQ. Se guarda en Supabase y la página la muestra a los compradores con un botón para copiarla. Déjala vacía y guarda para dejar de mostrarla.</p>
+      <label for="inp-clabe">CLABE interbancaria de ARQ</label>
+      <input type="text" id="inp-clabe" inputmode="numeric" autocomplete="off" maxlength="23" placeholder="18 dígitos de tu CLABE" />
+      <div class="fila">
+        <button type="button" class="btn-oro" id="btn-guardar-clabe">Guardar CLABE</button>
+        <span class="estado" id="clabe-estado"></span>
+      </div>
+    </div>
     <div id="admin-stats" class="stats"></div>
     <div id="admin-lista" class="admin-lista"></div>
   </div>
@@ -273,6 +311,8 @@
   var seleccionados = new Set();
   var filtroEstado = "todos";
   var pinAdminActual = "";
+  var clabeArq = "";
+  var clabeLocalSesion = null;
   var ganadorNumero = null;
   var ganadorNombre = null;
   var ganadorFecha = null;
@@ -301,6 +341,109 @@
   }
   $("btn-confirm-si").addEventListener("click", function(){ cerrarConfirm(true); });
   $("btn-confirm-no").addEventListener("click", function(){ cerrarConfirm(false); });
+
+  function soloDigitos(s){ return String(s || "").replace(/\D/g, ""); }
+  function formatearClabe(c){
+    var d = soloDigitos(c);
+    if (d.length !== 18) return d;
+    return d.slice(0,3) + " " + d.slice(3,6) + " " + d.slice(6,11) + " " + d.slice(11,16) + " " + d.slice(16,18);
+  }
+  function renderClabe(){
+    var disp = $("clabe-display");
+    var btn = $("btn-copiar-clabe");
+    if (!disp) return;
+    var d = soloDigitos(clabeArq);
+    if (d.length === 18){
+      disp.className = "clabe-valor";
+      disp.textContent = formatearClabe(d);
+      if (btn) btn.disabled = false;
+    } else {
+      disp.className = "clabe-vacia";
+      disp.textContent = "La CLABE se está configurando. Aparta tus boletos y pide los datos de pago por WhatsApp.";
+      if (btn) btn.disabled = true;
+    }
+    var inp = $("inp-clabe");
+    if (inp && document.activeElement !== inp) inp.value = d ? formatearClabe(d) : "";
+    var est = $("clabe-estado");
+    if (est && $("admin-bg").classList.contains("abierto")){
+      est.textContent = d.length === 18 ? "CLABE guardada y visible en la página." : "Sin CLABE guardada: la página no muestra ninguna.";
+    }
+  }
+  async function cargarClabe(){
+    if (usaSupabase && db){
+      // 1) RPC pública dedicada, si existe en Supabase
+      try {
+        var r1 = await db.rpc("obtener_clabe_arq");
+        if (!r1.error && r1.data){
+          var v1 = typeof r1.data === "string" ? r1.data : (r1.data.clabe || r1.data.clabe_arq || "");
+          if (soloDigitos(v1).length === 18){ clabeArq = soloDigitos(v1); renderClabe(); return; }
+          if (r1.data && (r1.data.ok === true || "clabe" in r1.data || "clabe_arq" in r1.data)){ clabeArq = soloDigitos(v1); renderClabe(); return; }
+        }
+      } catch(e){}
+      // 2) Tabla clave/valor rifa_config
+      try {
+        var r2 = await db.from("rifa_config").select("value").eq("key", "clabe_arq").maybeSingle();
+        if (!r2.error && r2.data && r2.data.value){ clabeArq = soloDigitos(r2.data.value); renderClabe(); return; }
+      } catch(e){}
+      // 3) Tabla configuracion (fila única)
+      try {
+        var r3 = await db.from("configuracion").select("clabe_arq").limit(1).maybeSingle();
+        if (!r3.error && r3.data && r3.data.clabe_arq){ clabeArq = soloDigitos(r3.data.clabe_arq); renderClabe(); return; }
+      } catch(e){}
+      clabeArq = clabeLocalSesion || "";
+      renderClabe();
+      return;
+    }
+    clabeArq = clabeLocalSesion || "";
+    renderClabe();
+  }
+  async function guardarClabeAdmin(){
+    var inp = $("inp-clabe");
+    var raw = soloDigitos(inp ? inp.value : "");
+    if (raw && raw.length !== 18){ toast("La CLABE debe tener exactamente 18 dígitos."); return; }
+    var btn = $("btn-guardar-clabe");
+    if (btn){ btn.disabled = true; btn.textContent = "Guardando…"; }
+    try {
+      if (usaSupabase && db){
+        var guardado = false; var ultimoError = "";
+        // 1) RPC protegida con PIN (convención del resto del panel)
+        try {
+          var r1 = await db.rpc("admin_guardar_clabe", { p_pin: pinAdminActual, p_clabe: raw });
+          if (!r1.error && r1.data && r1.data.ok) guardado = true;
+          else if (!r1.error && r1.data && !r1.data.ok) { toast(r1.data.mensaje || "No se pudo guardar la CLABE."); return; }
+          else if (r1.error) ultimoError = r1.error.message || "";
+        } catch(e){ ultimoError = String(e && e.message || e); }
+        if (!guardado){
+          try {
+            var r1b = await db.rpc("admin_guardar_clabe_arq", { p_pin: pinAdminActual, p_clabe: raw });
+            if (!r1b.error && r1b.data && r1b.data.ok) guardado = true;
+            else if (!r1b.error && r1b.data && !r1b.data.ok){ toast(r1b.data.mensaje || "No se pudo guardar la CLABE."); return; }
+            else if (r1b.error) ultimoError = r1b.error.message || ultimoError;
+          } catch(e){}
+        }
+        if (!guardado){
+          try {
+            var r2 = await db.from("rifa_config").upsert({ key: "clabe_arq", value: raw }, { onConflict: "key" });
+            if (!r2.error) guardado = true; else ultimoError = r2.error.message || ultimoError;
+          } catch(e){}
+        }
+        if (!guardado){
+          toast("No se pudo guardar la CLABE en Supabase. Revisa que exista la función admin_guardar_clabe o la tabla rifa_config." + (ultimoError ? " (" + ultimoError + ")" : ""));
+          return;
+        }
+        clabeArq = raw;
+        renderClabe();
+        toast(raw ? "CLABE guardada. Ya se muestra en la página." : "CLABE borrada. La página ya no muestra ninguna.");
+      } else {
+        clabeLocalSesion = raw || null;
+        clabeArq = raw;
+        renderClabe();
+        toast(raw ? "CLABE guardada en esta sesión (modo prueba)." : "CLABE borrada en esta sesión.");
+      }
+    } finally {
+      if (btn){ btn.disabled = false; btn.textContent = "Guardar CLABE"; }
+    }
+  }
 
   function crearBoletosBase(){
     var arr = [];
@@ -443,6 +586,7 @@
     liberarVencidos();
     actualizarContadores();
     renderGrid();
+    await cargarClabe();
     await consultarGanadorGuardado();
     await verificarSorteoAutomatico();
   }
@@ -600,7 +744,7 @@
       "Boletos: " + nums.join(", ") + "\n" +
       "Total: $" + (nums.length * PRECIO).toLocaleString("es-MX") + " MXN\n" +
       "Nombre: " + nombre + "\n" +
-      "¿Me compartes los datos de Mercado Pago para realizar el pago?"
+      "Voy a pagar por transferencia SPEI a la cuenta ARQ ($200 por boleto) y te mando mi comprobante por aquí."
     );
     seleccionados.clear();
     renderGrid();
@@ -624,6 +768,26 @@
   $("btn-cerrar-admin").addEventListener("click", function(){ $("admin-bg").classList.remove("abierto"); });
   $("inp-pin").addEventListener("keydown", function(e){ if (e.key === "Enter") $("btn-entrar-admin").click(); });
   $("btn-entrar-admin").addEventListener("click", function(){ abrirAdmin($("inp-pin").value.trim()); });
+  $("btn-guardar-clabe").addEventListener("click", guardarClabeAdmin);
+  $("inp-clabe").addEventListener("input", function(){
+    var d = soloDigitos($("inp-clabe").value).slice(0, 18);
+    $("inp-clabe").value = d.length === 18 ? formatearClabe(d) : d;
+  });
+  $("btn-copiar-clabe").addEventListener("click", async function(){
+    var d = soloDigitos(clabeArq);
+    if (d.length !== 18){ toast("Todavía no hay una CLABE para copiar."); return; }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText){ await navigator.clipboard.writeText(d); }
+      else {
+        var ta = document.createElement("textarea");
+        ta.value = d; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      toast("CLABE copiada: " + formatearClabe(d));
+    } catch(e){ toast("No se pudo copiar. Copia la CLABE manualmente: " + formatearClabe(d)); }
+  });
 
   async function abrirAdmin(pin){
     if (!pin){ toast("Escribe el PIN de administrador."); return; }
@@ -648,6 +812,8 @@
       ocupados = boletos.filter(function(b){ return b.estado !== "libre"; });
     }
     $("pin-bg").classList.remove("abierto");
+    await cargarClabe();
+    renderClabe();
     var libres = boletos.filter(function(b){ return b.estado === "libre"; }).length;
     var apartados = ocupados.filter(function(b){ return b.estado === "apartado"; });
     var pagados = ocupados.filter(function(b){ return b.estado === "pagado"; });
