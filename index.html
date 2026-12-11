@@ -113,44 +113,44 @@
 <body>
 
 <div class="top-bar">
-  <span>1,000 boletos (000 al 999) • El sorteo arranca solo al pagarse los 1,000 boletos</span>
+  <span>100 boletos (000 al 099) • El sorteo arranca solo al pagarse los 100 boletos</span>
   <span>Pagos a cuenta de <strong>Mercado Pago</strong> <span id="modo-badge" class="modo-tag">Cargando…</span></span>
 </div>
 
 <section class="hero">
   <div class="badge-causa">APOYO GASTOS MÉDICOS • FAMILIAR HOSPITALIZADO</div>
   <h1>RIFA CON <span>CAUSA</span></h1>
-  <p>Premio de <strong>$10,000 pesos</strong> • Solo 1,000 boletos a <strong>$100 c/u</strong>. Toca tus números libres o usa suerte rápida, aparta en segundos y envía tu comprobante por WhatsApp. <strong>Sin horario fijo:</strong> en cuanto se paguen los 1,000 boletos, el sorteo se realiza automáticamente aquí mismo y elige un número al azar entre todos los pagados.</p>
+  <p>Premio de <strong>$10,000 pesos</strong> • Solo 100 boletos a <strong>$200 c/u</strong>. Toca tus números libres o usa suerte rápida, aparta en segundos y envía tu comprobante por WhatsApp. <strong>Sin horario fijo:</strong> en cuanto se paguen los 100 boletos, el sorteo se realiza automáticamente aquí mismo y elige un número al azar entre todos los pagados.</p>
 </section>
 
 <main class="wrap">
   <section class="ficha-sorteo" aria-label="Datos del sorteo">
     <div class="ficha-item"><small>Premio</small><strong>$10,000 MXN</strong></div>
-    <div class="ficha-item"><small>Boleto</small><strong>$100 MXN</strong></div>
-    <div class="ficha-item"><small>Libres</small><strong id="cnt-libres">1,000</strong></div>
-    <div class="ficha-item"><small>Pagados</small><strong id="cnt-pagados">0 / 1,000</strong></div>
-    <div class="ficha-item"><small>Faltan por pagarse</small><strong id="cnt-faltan">1,000</strong></div>
-    <div class="ficha-item"><small>Sorteo</small><strong style="font-size:1rem;line-height:1.3">Automático al completar 1,000 pagados</strong></div>
+    <div class="ficha-item"><small>Boleto</small><strong>$200 MXN</strong></div>
+    <div class="ficha-item"><small>Libres</small><strong id="cnt-libres">100</strong></div>
+    <div class="ficha-item"><small>Pagados</small><strong id="cnt-pagados">0 / 100</strong></div>
+    <div class="ficha-item"><small>Faltan por pagarse</small><strong id="cnt-faltan">100</strong></div>
+    <div class="ficha-item"><small>Sorteo</small><strong style="font-size:1rem;line-height:1.3">Automático al completar 100 pagados</strong></div>
     <div class="ficha-item"><small>Vigencia del apartado</small><strong>2 horas</strong></div>
   </section>
 
   <section class="progreso-wrap" aria-label="Avance hacia el sorteo">
-    <div class="progreso-top"><span>Avance: <strong id="progreso-texto">0 de 1,000 boletos pagados</strong></span><span id="progreso-pct">0%</span></div>
-    <div class="progreso-bar" role="progressbar" aria-valuemin="0" aria-valuemax="1000" aria-valuenow="0" id="progreso-bar"><div class="progreso-fill" id="progreso-fill"></div></div>
-    <p id="progreso-ayuda">Faltan 1,000 boletos por pagarse para que el sorteo arranque solo. Apartado no cuenta como pagado: solo cuentan los boletos marcados como pagados.</p>
+    <div class="progreso-top"><span>Avance: <strong id="progreso-texto">0 de 100 boletos pagados</strong></span><span id="progreso-pct">0%</span></div>
+    <div class="progreso-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progreso-bar"><div class="progreso-fill" id="progreso-fill"></div></div>
+    <p id="progreso-ayuda">Faltan 100 boletos por pagarse para que el sorteo arranque solo. Apartado no cuenta como pagado: solo cuentan los boletos marcados como pagados.</p>
   </section>
 
   <section id="sorteo-banner" class="sorteo-banner" aria-live="polite" aria-label="Resultado del sorteo">
-    <div class="sorteo-kicker" id="sorteo-kicker">¡Se completaron los 1,000 boletos pagados!</div>
+    <div class="sorteo-kicker" id="sorteo-kicker">¡Se completaron los 100 boletos pagados!</div>
     <div class="sorteo-numero" id="sorteo-numero">---</div>
     <div class="sorteo-nombre" id="sorteo-nombre">Realizando sorteo…</div>
-    <p class="sorteo-detalle" id="sorteo-detalle">El sistema está eligiendo un número al azar entre los 1,000 boletos pagados.</p>
+    <p class="sorteo-detalle" id="sorteo-detalle">El sistema está eligiendo un número al azar entre los 100 boletos pagados.</p>
     <span class="sorteo-premio" id="sorteo-premio" style="display:none">Premio: $10,000 MXN</span>
   </section>
 
   <section class="controles">
     <div class="fila-controles">
-      <input type="text" id="buscador" class="buscador" inputmode="numeric" placeholder="Buscar número (ej. 007, 250, 999)…" aria-label="Buscar número de boleto" />
+      <input type="text" id="buscador" class="buscador" inputmode="numeric" placeholder="Buscar número (ej. 007, 050, 099)…" aria-label="Buscar número de boleto" />
       <div class="filtros" role="group" aria-label="Filtrar por estado">
         <button type="button" class="btn-pill activo" data-filtro="todos">Todos</button>
         <button type="button" class="btn-pill" data-filtro="libre">Libres</button>
@@ -179,7 +179,7 @@
   <section class="pasos" aria-label="Cómo participar">
     <div class="paso"><b>1. Elige tus números</b><p>Toca los boletos azules disponibles o usa suerte rápida para que el sistema elija por ti. Al tocarlos se ponen verdes: esa es tu selección.</p></div>
     <div class="paso"><b>2. Aparta por WhatsApp</b><p>Confirma con tu nombre y tu WhatsApp. Se abre el chat con tu apartado ya escrito, listo para enviar.</p></div>
-    <div class="paso"><b>3. Paga y manda comprobante</b><p>Te comparten los datos de Mercado Pago por WhatsApp. Tienes 2 horas para pagar y enviar tu comprobante; con eso tu boleto queda pagado. En cuanto se paguen los 1,000 boletos, el sorteo arranca solo aquí mismo, sin esperar ninguna hora: el sistema elige un número al azar entre todos los pagados y muestra al ganador en esta página.</p></div>
+    <div class="paso"><b>3. Paga y manda comprobante</b><p>Te comparten los datos de Mercado Pago por WhatsApp. Tienes 2 horas para pagar y enviar tu comprobante; con eso tu boleto queda pagado. En cuanto se paguen los 100 boletos, el sorteo arranca solo aquí mismo, sin esperar ninguna hora: el sistema elige un número al azar entre todos los pagados y muestra al ganador en esta página.</p></div>
   </section>
 
 
@@ -261,7 +261,7 @@
   // Sin Supabase, el organizador crea su PIN la primera vez que abre el Panel
   // Admin; vive solo en memoria durante la sesión, nunca en el código.
   var pinLocalSesion = null;
-  var PRECIO = 100;
+  var PRECIO = 200;
   var VIGENCIA_MS = 2 * 60 * 60 * 1000;
   // =========================================================
 
@@ -304,7 +304,7 @@
 
   function crearBoletosBase(){
     var arr = [];
-    for (var i = 0; i < 1000; i++){
+    for (var i = 0; i < 100; i++){
       arr.push({ numero: String(i).padStart(3, "0"), estado: "libre", nombre: null, telefono: null, apartado_en: null });
     }
     return arr;
@@ -348,9 +348,9 @@
     detalle += " El organizador contactará al ganador por WhatsApp para entregar el premio.";
     if (animar && !sorteoAnimado){
       sorteoAnimado = true;
-      $("sorteo-kicker").textContent = "¡Se completaron los 1,000 boletos pagados! Sorteando…";
+      $("sorteo-kicker").textContent = "¡Se completaron los 100 boletos pagados! Sorteando…";
       $("sorteo-nombre").textContent = "Eligiendo número al azar…";
-      $("sorteo-detalle").textContent = "El sistema está eligiendo un número al azar entre los 1,000 boletos pagados.";
+      $("sorteo-detalle").textContent = "El sistema está eligiendo un número al azar entre los 100 boletos pagados.";
       $("sorteo-premio").style.display = "none";
       var numEl = $("sorteo-numero");
       numEl.classList.add("girando");
@@ -367,7 +367,7 @@
       }
       var inicio = Date.now();
       var intervalo = setInterval(function(){
-        numEl.textContent = String(numeroAleatorioSeguro(1000)).padStart(3, "0");
+        numEl.textContent = String(numeroAleatorioSeguro(100)).padStart(3, "0");
         if (Date.now() - inicio > 2600){
           clearInterval(intervalo);
           numEl.classList.remove("girando");
@@ -393,7 +393,7 @@
 
   async function verificarSorteoAutomatico(){
     if (ganadorNumero || sorteoEnCurso) return;
-    if (contarPagados() < 1000) return;
+    if (contarPagados() < 100) return;
     sorteoEnCurso = true;
     try {
       if (usaSupabase && db){
@@ -406,7 +406,7 @@
         if (res.error) console.warn("sorteo_realizar no disponible:", res.error.message);
       }
       var pagados = boletos.filter(function(b){ return b.estado === "pagado"; });
-      if (pagados.length < 1000) return;
+      if (pagados.length < 100) return;
       var elegido = pagados[numeroAleatorioSeguro(pagados.length)];
       mostrarGanador(elegido.numero, elegido.nombre, new Date().toISOString(), true);
     } finally {
@@ -450,13 +450,13 @@
   function actualizarContadores(){
     var libres = boletos.filter(function(b){ return b.estado === "libre"; }).length;
     var pagados = contarPagados();
-    var faltan = Math.max(0, 1000 - pagados);
+    var faltan = Math.max(0, 100 - pagados);
     $("cnt-libres").textContent = libres.toLocaleString("es-MX");
-    var cp = $("cnt-pagados"); if (cp) cp.textContent = pagados.toLocaleString("es-MX") + " / 1,000";
+    var cp = $("cnt-pagados"); if (cp) cp.textContent = pagados.toLocaleString("es-MX") + " / 100";
     var cf = $("cnt-faltan"); if (cf) cf.textContent = faltan.toLocaleString("es-MX");
-    var pct = Math.round((pagados / 1000) * 1000) / 10;
+    var pct = Math.round((pagados / 100) * 1000) / 10;
     var fill = $("progreso-fill"); if (fill) fill.style.width = pct + "%";
-    var pt = $("progreso-texto"); if (pt) pt.textContent = pagados.toLocaleString("es-MX") + " de 1,000 boletos pagados";
+    var pt = $("progreso-texto"); if (pt) pt.textContent = pagados.toLocaleString("es-MX") + " de 100 boletos pagados";
     var pp = $("progreso-pct"); if (pp) pp.textContent = (pct % 1 === 0 ? pct.toFixed(0) : pct.toFixed(1)) + "%";
     var bar = $("progreso-bar"); if (bar) bar.setAttribute("aria-valuenow", String(pagados));
     var ayuda = $("progreso-ayuda");
@@ -464,7 +464,7 @@
       ayuda.textContent = ganadorNumero
         ? "¡Sorteo realizado! El número ganador es el " + ganadorNumero + "."
         : (faltan === 0
-          ? "Ya se pagaron los 1,000 boletos: el sorteo se realiza automáticamente."
+          ? "Ya se pagaron los 100 boletos: el sorteo se realiza automáticamente."
           : "Faltan " + faltan.toLocaleString("es-MX") + " boleto" + (faltan === 1 ? "" : "s") + " por pagarse para que el sorteo arranque solo. Apartado no cuenta como pagado: solo cuentan los boletos marcados como pagados.");
     }
   }
