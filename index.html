@@ -93,11 +93,7 @@
   .sorteo-banner{display:none;background:linear-gradient(160deg,#1a1200,#2a1f00);border:2px solid var(--gold);border-radius:16px;padding:22px 18px;text-align:center;margin-bottom:18px}
   .sorteo-banner.visible{display:block}
   .sorteo-banner .sorteo-kicker{font-size:.82rem;letter-spacing:1.2px;text-transform:uppercase;color:var(--gold-soft);font-weight:800}
-  .sorteo-banner .sorteo-numero{font-size:clamp(3.2rem,10vw,5.2rem);font-weight:900;line-height:1;color:#fff;letter-spacing:4px;margin:10px 0 4px;font-variant-numeric:tabular-nums}
-  .sorteo-banner .sorteo-numero.girando{color:var(--gold-soft)}
-  .sorteo-banner .sorteo-nombre{font-size:1.15rem;color:#fff;font-weight:700}
   .sorteo-banner .sorteo-detalle{color:#cbd5e1;font-size:.92rem;line-height:1.5;margin-top:6px}
-  .sorteo-banner .sorteo-premio{display:inline-block;margin-top:12px;background:var(--gold);color:#111827;font-weight:800;padding:8px 16px;border-radius:999px;font-size:.95rem}
   .boleto.ganador{background:var(--gold)!important;color:#111827!important;border-color:#fff!important;box-shadow:0 0 0 3px rgba(212,175,55,.55);text-decoration:none!important;opacity:1!important}
   .pago-card{background:var(--navy-2);border:1px solid rgba(212,175,55,.35);border-radius:14px;padding:18px;margin-bottom:18px}
   .pago-card h2{margin:0 0 6px;font-size:1.15rem;color:var(--gold)}
@@ -114,7 +110,25 @@
   .admin-clabe input{width:100%;padding:11px;margin:6px 0 10px;border-radius:8px;border:1px solid #2b4c7e;background:#081324;color:#fff;font-size:1.05rem;letter-spacing:1px}
   .admin-clabe .fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .admin-clabe .estado{font-size:.83rem;color:#94a3b8}
+  .premios{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px;margin-bottom:18px}
+  .premio-card{background:var(--navy-2);border:1px solid rgba(212,175,55,.35);border-radius:14px;padding:18px 16px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:4px}
+  .premio-card.primero{background:linear-gradient(160deg,#2a1f00,#171100);border:2px solid var(--gold)}
+  .premio-lugar{color:var(--gold-soft);font-weight:800;font-size:.85rem;letter-spacing:.8px;text-transform:uppercase}
+  .premio-monto{font-size:clamp(1.5rem,4.5vw,2.1rem);font-weight:900;color:#fff;font-variant-numeric:tabular-nums;line-height:1.1}
+  .premio-card.primero .premio-monto{color:var(--gold);font-size:clamp(1.9rem,6vw,2.6rem)}
+  .premio-nota{color:var(--muted);font-size:.82rem}
+  .ganadores-lista{display:grid;gap:10px;margin-top:16px;text-align:left}
+  .ganador-fila{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.05);border:1px solid rgba(212,175,55,.45);border-radius:12px;padding:12px 16px;flex-wrap:wrap}
+  .ganador-fila .g-numero{font-size:clamp(1.9rem,7vw,2.7rem);font-weight:900;letter-spacing:3px;color:#fff;font-variant-numeric:tabular-nums;line-height:1;min-width:104px}
+  .ganador-fila .g-numero.girando{color:var(--gold-soft)}
+  .ganador-fila .g-info{flex:1;min-width:160px}
+  .ganador-fila .g-premio{color:var(--gold);font-weight:800;font-size:.95rem}
+  .ganador-fila .g-nombre{color:#fff;font-weight:700;font-size:1.08rem;margin-top:2px;word-break:break-word}
   @media (max-width:560px){
+    .premios{grid-template-columns:1fr 1fr}
+    .premio-card.primero{grid-column:1/-1}
+    .ganador-fila{gap:8px}
+    .ganador-fila .g-numero{min-width:88px}
     .grid{grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}
     .barra{flex-direction:column;align-items:stretch;text-align:center}
     .barra .btn-oro{width:100%}
@@ -129,24 +143,30 @@
 
 <div class="top-bar">
   <span>100 boletos (000 al 099) • El sorteo arranca solo al pagarse los 100 boletos</span>
-  <span>Pago por transferencia <strong>SPEI a ARQ</strong> • $200 por boleto <span id="modo-badge" class="modo-tag">Cargando…</span></span>
+  <span>Pago por transferencia <strong>SPEI a ARQ</strong> • $500 por boleto <span id="modo-badge" class="modo-tag">Cargando…</span></span>
 </div>
 
 <section class="hero">
   <div class="badge-causa">APOYO GASTOS MÉDICOS • FAMILIAR HOSPITALIZADO</div>
   <h1>RIFA CON <span>CAUSA</span></h1>
-  <p>Premio de <strong>$10,000 pesos</strong> • Solo 100 boletos a <strong>$200 c/u</strong>. Toca tus números libres o usa suerte rápida, aparta en segundos, paga por transferencia SPEI a la cuenta ARQ y envía tu comprobante por WhatsApp. <strong>Sin horario fijo:</strong> en cuanto se paguen los 100 boletos, el sorteo se realiza automáticamente aquí mismo y elige un número al azar entre todos los pagados.</p>
+  <p><strong>Tres premios: $20,000, $10,000 y $5,000 pesos</strong> • Solo 100 boletos a <strong>$500 c/u</strong>. Toca tus números libres o usa suerte rápida, aparta con tu <strong>nombre y número de teléfono</strong>, paga por transferencia SPEI a la cuenta ARQ y envía tu comprobante por WhatsApp. <strong>Sin horario fijo:</strong> en cuanto se paguen los 100 boletos, el sorteo se realiza automáticamente aquí mismo y elige al azar a los <strong>3 ganadores</strong> entre todos los pagados.</p>
 </section>
 
 <main class="wrap">
   <section class="ficha-sorteo" aria-label="Datos del sorteo">
-    <div class="ficha-item"><small>Premio</small><strong>$10,000 MXN</strong></div>
-    <div class="ficha-item"><small>Boleto</small><strong>$200 MXN</strong></div>
+    <div class="ficha-item"><small>Premios</small><strong>3 premios</strong></div>
+    <div class="ficha-item"><small>Boleto</small><strong>$500 MXN</strong></div>
     <div class="ficha-item"><small>Libres</small><strong id="cnt-libres">100</strong></div>
     <div class="ficha-item"><small>Pagados</small><strong id="cnt-pagados">0 / 100</strong></div>
     <div class="ficha-item"><small>Faltan por pagarse</small><strong id="cnt-faltan">100</strong></div>
     <div class="ficha-item"><small>Sorteo</small><strong style="font-size:1rem;line-height:1.3">Automático al completar 100 pagados</strong></div>
     <div class="ficha-item"><small>Vigencia del apartado</small><strong>2 horas</strong></div>
+  </section>
+
+  <section class="premios" aria-label="Premios del sorteo">
+    <div class="premio-card primero"><span class="premio-lugar">1.er premio</span><span class="premio-monto">$20,000</span><span class="premio-nota">pesos MXN</span></div>
+    <div class="premio-card"><span class="premio-lugar">2.º premio</span><span class="premio-monto">$10,000</span><span class="premio-nota">pesos MXN</span></div>
+    <div class="premio-card"><span class="premio-lugar">3.er premio</span><span class="premio-monto">$5,000</span><span class="premio-nota">pesos MXN</span></div>
   </section>
 
   <section class="progreso-wrap" aria-label="Avance hacia el sorteo">
@@ -157,7 +177,7 @@
 
   <section class="pago-card" aria-label="Datos para pagar por transferencia SPEI">
     <h2>Paga por transferencia SPEI a ARQ</h2>
-    <p>El pago es por <strong>transferencia SPEI a la cuenta ARQ (antes DolarApp)</strong>, <strong>$200 MXN por boleto</strong>, desde cualquier banco. Copia la CLABE, haz tu transferencia por el total de tus boletos y manda el comprobante por WhatsApp. Tu boleto se marca como pagado en cuanto se confirma tu transferencia.</p>
+    <p>El pago es por <strong>transferencia SPEI a la cuenta ARQ (antes DolarApp)</strong>, <strong>$500 MXN por boleto</strong>, desde cualquier banco. Copia la CLABE, haz tu transferencia por el total de tus boletos y manda el comprobante por WhatsApp. Tu boleto se marca como pagado en cuanto se confirma tu transferencia.</p>
     <div class="clabe-row">
       <div class="clabe-box">
         <small>CLABE interbancaria — ARQ</small>
@@ -170,10 +190,8 @@
 
   <section id="sorteo-banner" class="sorteo-banner" aria-live="polite" aria-label="Resultado del sorteo">
     <div class="sorteo-kicker" id="sorteo-kicker">¡Se completaron los 100 boletos pagados!</div>
-    <div class="sorteo-numero" id="sorteo-numero">---</div>
-    <div class="sorteo-nombre" id="sorteo-nombre">Realizando sorteo…</div>
-    <p class="sorteo-detalle" id="sorteo-detalle">El sistema está eligiendo un número al azar entre los 100 boletos pagados.</p>
-    <span class="sorteo-premio" id="sorteo-premio" style="display:none">Premio: $10,000 MXN</span>
+    <div class="ganadores-lista" id="ganadores-lista"></div>
+    <p class="sorteo-detalle" id="sorteo-detalle">El sistema está eligiendo al azar a los 3 ganadores entre los 100 boletos pagados.</p>
   </section>
 
   <section class="controles">
@@ -206,8 +224,8 @@
 
   <section class="pasos" aria-label="Cómo participar">
     <div class="paso"><b>1. Elige tus números</b><p>Toca los boletos azules disponibles o usa suerte rápida para que el sistema elija por ti. Al tocarlos se ponen verdes: esa es tu selección.</p></div>
-    <div class="paso"><b>2. Aparta por WhatsApp</b><p>Confirma con tu nombre y tu WhatsApp. Se abre el chat con tu apartado ya escrito, listo para enviar.</p></div>
-    <div class="paso"><b>3. Paga por SPEI y manda comprobante</b><p>Paga por transferencia SPEI a la cuenta ARQ con la CLABE de esta página: $200 por boleto. Tienes 2 horas para pagar y enviar tu comprobante por WhatsApp; el organizador confirma tu transferencia y marca tu boleto como pagado. En cuanto se paguen los 100 boletos, el sorteo arranca solo aquí mismo, sin esperar ninguna hora: el sistema elige un número al azar entre todos los pagados y muestra al ganador en esta página.</p></div>
+    <div class="paso"><b>2. Aparta con tu nombre y teléfono</b><p>Tu nombre y tu número de WhatsApp son obligatorios al apartar: así sabemos quién ganó cada premio y podemos contactarte. Se abre el chat con tu apartado ya escrito, listo para enviar.</p></div>
+    <div class="paso"><b>3. Paga por SPEI y manda comprobante</b><p>Paga por transferencia SPEI a la cuenta ARQ con la CLABE de esta página: $500 por boleto. Tienes 2 horas para pagar y enviar tu comprobante por WhatsApp; el organizador confirma tu transferencia y marca tu boleto como pagado. En cuanto se paguen los 100 boletos, el sorteo arranca solo aquí mismo, sin esperar ninguna hora: el sistema elige al azar a 3 ganadores distintos entre todos los pagados —primero el premio de $20,000, luego el de $10,000 y al final el de $5,000— y muestra el número y nombre de cada ganador en esta página.</p></div>
   </section>
 
 
@@ -229,11 +247,11 @@
   <div class="modal">
     <h3 id="modal-titulo">Confirmar apartado</h3>
     <p id="modal-nums" style="font-size:.92rem;color:#e2e8f0;line-height:1.5"></p>
-    <label for="inp-nombre">Nombre completo</label>
+    <label for="inp-nombre">Nombre completo (obligatorio)</label>
     <input type="text" id="inp-nombre" placeholder="Ej. Juan Pérez" autocomplete="name" />
-    <label for="inp-tel">WhatsApp (10 dígitos)</label>
+    <label for="inp-tel">WhatsApp (10 dígitos, obligatorio)</label>
     <input type="tel" id="inp-tel" placeholder="Ej. 3312345678" inputmode="numeric" autocomplete="tel" maxlength="13" />
-    <p style="font-size:.83rem;color:#94a3b8;margin:0 0 12px">Al confirmar se abre WhatsApp con tu apartado listo para enviar. Tu apartado dura 2 horas para que realices el pago.</p>
+    <p style="font-size:.83rem;color:#94a3b8;margin:0 0 12px">Tu nombre y teléfono son obligatorios: con ellos sabemos quién ganó y te contactamos si tu número sale en el sorteo. Al confirmar se abre WhatsApp con tu apartado listo para enviar. Tu apartado dura 2 horas para que realices el pago.</p>
     <div class="acciones">
       <button type="button" class="btn-ghost" id="btn-cancelar-apartado">Cancelar</button>
       <button type="button" id="btn-confirmar" class="btn-oro">Ir a WhatsApp</button>
@@ -299,7 +317,8 @@
   // Sin Supabase, el organizador crea su PIN la primera vez que abre el Panel
   // Admin; vive solo en memoria durante la sesión, nunca en el código.
   var pinLocalSesion = null;
-  var PRECIO = 200;
+  var PRECIO = 500;
+  var PREMIOS = [20000, 10000, 5000]; // 1.er, 2.º y 3.er premio (MXN)
   var VIGENCIA_MS = 2 * 60 * 60 * 1000;
   // =========================================================
 
@@ -313,8 +332,7 @@
   var pinAdminActual = "";
   var clabeArq = "";
   var clabeLocalSesion = null;
-  var ganadorNumero = null;
-  var ganadorNombre = null;
+  var ganadores = []; // [{ premio, numero, nombre }] en orden de premio
   var ganadorFecha = null;
   var sorteoEnCurso = false;
   var sorteoAnimado = false;
@@ -478,91 +496,130 @@
     return boletos.filter(function(b){ return b.estado === "pagado"; }).length;
   }
 
-  function mostrarGanador(numero, nombre, fecha, animar){
-    ganadorNumero = numero; ganadorNombre = nombre || null; ganadorFecha = fecha || null;
+  var LUGARES = ["1.er premio", "2.º premio", "3.er premio"];
+  function normalizarGanadores(data){
+    if (!data) return [];
+    if (Array.isArray(data.ganadores) && data.ganadores.length){
+      return data.ganadores.map(function(g, i){
+        return {
+          premio: Number(g.premio) || PREMIOS[i] || 0,
+          numero: (g.numero == null || g.numero === "") ? "" : String(g.numero).padStart(3, "0"),
+          nombre: g.nombre || null
+        };
+      }).filter(function(g){ return g.numero !== ""; });
+    }
+    // Formato anterior de un solo ganador: no debe romper la página.
+    if (data.numero){
+      return [{ premio: Number(data.premio) || PREMIOS[0], numero: String(data.numero).padStart(3, "0"), nombre: data.nombre || null }];
+    }
+    return [];
+  }
+
+  function mostrarGanadores(lista, fecha, animar){
+    ganadores = lista;
+    ganadorFecha = fecha || null;
     var banner = $("sorteo-banner");
     banner.classList.add("visible");
-    var boleto = boletos.find(function(b){ return b.numero === numero; });
-    var nombreFinal = nombre || (boleto && boleto.nombre) || "Sin nombre registrado";
-    var detalle = "Boleto pagado • Premio de $10,000 MXN.";
+    var cont = $("ganadores-lista");
+    cont.innerHTML = "";
+    var filas = lista.map(function(g, i){
+      var boleto = boletos.find(function(b){ return b.numero === g.numero; });
+      var nombreFinal = g.nombre || (boleto && boleto.nombre) || "Sin nombre registrado";
+      var fila = document.createElement("div");
+      fila.className = "ganador-fila";
+      var num = document.createElement("div");
+      num.className = "g-numero";
+      num.textContent = g.numero;
+      var info = document.createElement("div");
+      info.className = "g-info";
+      var prem = document.createElement("div");
+      prem.className = "g-premio";
+      prem.textContent = (LUGARES[i] || "Premio") + " — $" + Number(g.premio).toLocaleString("es-MX") + " MXN";
+      var nom = document.createElement("div");
+      nom.className = "g-nombre";
+      nom.textContent = nombreFinal;
+      info.appendChild(prem); info.appendChild(nom);
+      fila.appendChild(num); fila.appendChild(info);
+      cont.appendChild(fila);
+      return { numEl: num, nomEl: nom, numero: g.numero, nombre: nombreFinal };
+    });
+    var detalle = "El organizador contactará a cada ganador por WhatsApp para entregar su premio.";
     if (fecha){
-      try { detalle += " Sorteo realizado el " + new Date(fecha).toLocaleString("es-MX") + "."; } catch(e){}
+      try { detalle = "Sorteo realizado el " + new Date(fecha).toLocaleString("es-MX") + ". " + detalle; } catch(e){}
     }
-    detalle += " El organizador contactará al ganador por WhatsApp para entregar el premio.";
-    if (animar && !sorteoAnimado){
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (animar && !sorteoAnimado && !reduce){
       sorteoAnimado = true;
-      $("sorteo-kicker").textContent = "¡Se completaron los 100 boletos pagados! Sorteando…";
-      $("sorteo-nombre").textContent = "Eligiendo número al azar…";
-      $("sorteo-detalle").textContent = "El sistema está eligiendo un número al azar entre los 100 boletos pagados.";
-      $("sorteo-premio").style.display = "none";
-      var numEl = $("sorteo-numero");
-      numEl.classList.add("girando");
-      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduce){
-        numEl.classList.remove("girando");
-        numEl.textContent = numero;
-        $("sorteo-kicker").textContent = "¡Tenemos ganador!";
-        $("sorteo-nombre").textContent = nombreFinal;
-        $("sorteo-detalle").textContent = detalle;
-        $("sorteo-premio").style.display = "inline-block";
-        renderGrid();
-        return;
-      }
-      var inicio = Date.now();
+      $("sorteo-kicker").textContent = "¡Se completaron los 100 boletos pagados! Sorteando los 3 premios…";
+      $("sorteo-detalle").textContent = "El sistema está eligiendo al azar a los 3 ganadores entre los 100 boletos pagados, en orden de premio.";
+      filas.forEach(function(f){ f.numEl.classList.add("girando"); f.nomEl.textContent = "Eligiendo al azar…"; });
+      var revelados = 0;
       var intervalo = setInterval(function(){
-        numEl.textContent = String(numeroAleatorioSeguro(100)).padStart(3, "0");
-        if (Date.now() - inicio > 2600){
-          clearInterval(intervalo);
-          numEl.classList.remove("girando");
-          numEl.textContent = numero;
-          $("sorteo-kicker").textContent = "¡Tenemos ganador!";
-          $("sorteo-nombre").textContent = nombreFinal;
-          $("sorteo-detalle").textContent = detalle;
-          $("sorteo-premio").style.display = "inline-block";
-          renderGrid();
-          try { banner.scrollIntoView({ behavior: "smooth", block: "center" }); } catch(e){}
-        }
+        filas.forEach(function(f, i){
+          if (i >= revelados) f.numEl.textContent = String(numeroAleatorioSeguro(100)).padStart(3, "0");
+        });
       }, 70);
+      filas.forEach(function(f, i){
+        setTimeout(function(){
+          revelados = i + 1;
+          f.numEl.classList.remove("girando");
+          f.numEl.textContent = f.numero;
+          f.nomEl.textContent = f.nombre;
+          if (i === filas.length - 1){
+            clearInterval(intervalo);
+            $("sorteo-kicker").textContent = "¡Tenemos ganadores!";
+            $("sorteo-detalle").textContent = detalle;
+            renderGrid();
+            try { banner.scrollIntoView({ behavior: "smooth", block: "center" }); } catch(e){}
+          }
+        }, 1100 + i * 1000);
+      });
     } else {
-      $("sorteo-numero").textContent = numero;
-      $("sorteo-numero").classList.remove("girando");
-      $("sorteo-kicker").textContent = "¡Tenemos ganador!";
-      $("sorteo-nombre").textContent = nombreFinal;
+      sorteoAnimado = true;
+      $("sorteo-kicker").textContent = "¡Tenemos ganadores!";
       $("sorteo-detalle").textContent = detalle;
-      $("sorteo-premio").style.display = "inline-block";
     }
     renderGrid();
   }
 
   async function verificarSorteoAutomatico(){
-    if (ganadorNumero || sorteoEnCurso) return;
+    if (ganadores.length || sorteoEnCurso) return;
     if (contarPagados() < 100) return;
     sorteoEnCurso = true;
     try {
       if (usaSupabase && db){
         var res = await db.rpc("sorteo_realizar");
-        if (!res.error && res.data && res.data.ok && res.data.realizado && res.data.numero){
-          mostrarGanador(res.data.numero, res.data.nombre, res.data.realizado_en, !res.data.ya_existia);
-          return;
+        if (!res.error && res.data && res.data.ok){
+          var lista = normalizarGanadores(res.data);
+          if (res.data.realizado && lista.length){
+            mostrarGanadores(lista, res.data.realizado_en, !res.data.ya_existia);
+          }
+          return; // Supabase respondió: su resultado guardado manda, sin sorteo local.
         }
-        // Si la función aún no existe en Supabase (SQL sin actualizar), se sortea local como respaldo.
+        // Si la función aún no existe en Supabase, se sortea local como respaldo.
         if (res.error) console.warn("sorteo_realizar no disponible:", res.error.message);
       }
       var pagados = boletos.filter(function(b){ return b.estado === "pagado"; });
       if (pagados.length < 100) return;
-      var elegido = pagados[numeroAleatorioSeguro(pagados.length)];
-      mostrarGanador(elegido.numero, elegido.nombre, new Date().toISOString(), true);
+      var bolsa = pagados.slice();
+      var elegidos = PREMIOS.map(function(premio){
+        var idx = numeroAleatorioSeguro(bolsa.length);
+        var elegido = bolsa.splice(idx, 1)[0]; // sin repetir: 3 ganadores distintos
+        return { premio: premio, numero: elegido.numero, nombre: elegido.nombre };
+      });
+      mostrarGanadores(elegidos, new Date().toISOString(), true);
     } finally {
       sorteoEnCurso = false;
     }
   }
 
   async function consultarGanadorGuardado(){
-    if (!usaSupabase || !db || ganadorNumero) return;
+    if (!usaSupabase || !db || ganadores.length) return;
     try {
       var res = await db.rpc("sorteo_obtener");
-      if (!res.error && res.data && res.data.ok && res.data.realizado && res.data.numero){
-        mostrarGanador(res.data.numero, res.data.nombre, res.data.realizado_en, false);
+      if (!res.error && res.data && res.data.ok && res.data.realizado){
+        var lista = normalizarGanadores(res.data);
+        if (lista.length) mostrarGanadores(lista, res.data.realizado_en, false);
       }
     } catch(e){ /* la función puede no existir si el SQL aún no se actualizó */ }
   }
@@ -605,10 +662,10 @@
     var bar = $("progreso-bar"); if (bar) bar.setAttribute("aria-valuenow", String(pagados));
     var ayuda = $("progreso-ayuda");
     if (ayuda){
-      ayuda.textContent = ganadorNumero
-        ? "¡Sorteo realizado! El número ganador es el " + ganadorNumero + "."
+      ayuda.textContent = ganadores.length
+        ? "¡Sorteo realizado! Ganadores: " + ganadores.map(function(g, i){ return g.numero + " (" + (LUGARES[i] || "premio") + " $" + Number(g.premio).toLocaleString("es-MX") + ")"; }).join(", ") + "."
         : (faltan === 0
-          ? "Ya se pagaron los 100 boletos: el sorteo se realiza automáticamente."
+          ? "Ya se pagaron los 100 boletos: el sorteo de los 3 premios se realiza automáticamente."
           : "Faltan " + faltan.toLocaleString("es-MX") + " boleto" + (faltan === 1 ? "" : "s") + " por pagarse para que el sorteo arranque solo. Apartado no cuenta como pagado: solo cuentan los boletos marcados como pagados.");
     }
   }
@@ -628,9 +685,10 @@
       btn.type = "button";
       btn.textContent = b.numero;
       var esSel = seleccionados.has(b.numero);
-      var esGanador = ganadorNumero && b.numero === ganadorNumero;
+      var idxGanador = ganadores.findIndex(function(g){ return g.numero === b.numero; });
+      var esGanador = idxGanador !== -1;
       btn.className = "boleto " + (esGanador ? "ganador" : (esSel ? "seleccionado" : b.estado));
-      btn.setAttribute("aria-label", "Boleto " + b.numero + ", " + (esGanador ? "ganador del sorteo" : (esSel ? "seleccionado" : b.estado)));
+      btn.setAttribute("aria-label", "Boleto " + b.numero + ", " + (esGanador ? "ganador del " + (LUGARES[idxGanador] || "premio") + " de $" + Number(ganadores[idxGanador].premio).toLocaleString("es-MX") : (esSel ? "seleccionado" : b.estado)));
       if (esGanador){ btn.disabled = true; }
       else if (b.estado === "libre"){
         btn.addEventListener("click", function(){
@@ -700,7 +758,8 @@
   $("btn-confirmar").addEventListener("click", async function(){
     var nombre = $("inp-nombre").value.trim();
     var tel = $("inp-tel").value.replace(/\D/g, "");
-    if (!nombre || tel.length < 10){ toast("Escribe tu nombre y tu WhatsApp a 10 dígitos."); return; }
+    if (!nombre){ toast("Tu nombre es obligatorio: con él sabemos quién ganó."); return; }
+    if (tel.length < 10){ toast("Tu número de WhatsApp a 10 dígitos es obligatorio para contactarte si ganas."); return; }
     var nums = Array.from(seleccionados).sort();
     var btn = $("btn-confirmar");
     btn.disabled = true; btn.textContent = "Apartando…";
@@ -744,7 +803,7 @@
       "Boletos: " + nums.join(", ") + "\n" +
       "Total: $" + (nums.length * PRECIO).toLocaleString("es-MX") + " MXN\n" +
       "Nombre: " + nombre + "\n" +
-      "Voy a pagar por transferencia SPEI a la cuenta ARQ ($200 por boleto) y te mando mi comprobante por aquí."
+      "Voy a pagar por transferencia SPEI a la cuenta ARQ ($" + PRECIO + " por boleto) y te mando mi comprobante por aquí."
     );
     seleccionados.clear();
     renderGrid();
@@ -822,7 +881,9 @@
       '<div class="stat"><small>Apartados</small><strong>' + apartados.length + '</strong></div>' +
       '<div class="stat"><small>Pagados</small><strong>' + pagados.length + '</strong></div>' +
       '<div class="stat"><small>Recaudado (pagados)</small><strong>$' + (pagados.length * PRECIO).toLocaleString("es-MX") + ' MXN</strong></div>' +
-      '<div class="stat"><small>Por cobrar (apartados)</small><strong>$' + (apartados.length * PRECIO).toLocaleString("es-MX") + ' MXN</strong></div>';
+      '<div class="stat"><small>Por cobrar (apartados)</small><strong>$' + (apartados.length * PRECIO).toLocaleString("es-MX") + ' MXN</strong></div>' +
+      '<div class="stat"><small>Premios a entregar (20k + 10k + 5k)</small><strong>$35,000 MXN</strong></div>' +
+      '<div class="stat"><small>Te queda al completar los 100</small><strong>$15,000 MXN</strong></div>';
     var lista = $("admin-lista");
     lista.innerHTML = "";
     if (!ocupados.length){
